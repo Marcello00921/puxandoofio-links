@@ -19,6 +19,10 @@ header{border-left:4px solid var(--fio);padding-left:12px;margin-bottom:16px}
 h1{font-size:1.35rem;font-weight:800;letter-spacing:-.01em;margin:0;color:var(--graf);line-height:1.2}
 header p{margin:2px 0 0;color:var(--cinza);font-size:.92rem}
 header .ia{font-size:.78rem}
+a.guia{display:flex;align-items:center;gap:8px;min-height:48px;margin:6px 0 0;padding:4px 10px;border:2px solid var(--fio);border-radius:8px;color:var(--graf);text-decoration:none;font-size:.86rem;line-height:1.2;background:var(--cartao)}
+a.guia strong{flex:1}
+.guia-selo{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--fio);white-space:nowrap}
+.guia-preco{font-weight:800;white-space:nowrap}
 h2.titulo{font-size:1.1rem;font-weight:800;color:var(--graf);margin:0 0 10px}
 .sub{margin:-6px 0 10px;font-size:.78rem;color:var(--cinza)}
 .recente,.ofertas{margin:0 0 22px}
@@ -37,6 +41,8 @@ h2.titulo{font-size:1.1rem;font-weight:800;color:var(--graf);margin:0 0 10px}
 @media (min-width:640px){.trilho{grid-auto-columns:210px}}
 .card,.mini{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .mini{scroll-snap-align:start}
+.amz{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;scroll-snap-align:start}
+.amz h3{margin:0;font-size:.9rem}
 .card[hidden],.ofertas[hidden]{display:none}
 .card .foto,.mini .foto{display:block;background:#fff;aspect-ratio:1/1}
 .card .foto img,.mini .foto img{display:block;width:100%;height:100%;object-fit:contain}

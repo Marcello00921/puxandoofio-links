@@ -136,7 +136,7 @@ COM_POST = {"1rwicCP", "2iEuBq9", "26ar6rh", "1AScefL"}  # moedor, torneira, mul
 # Título curto (sem promessa do vendedor: "sem CNH", "tira atraso", "antimofo", "original"...) e categoria,
 # por código do meli.la. None = fora da página, com a razão.
 CURTO = {
-    "2bHdFbq": ("Scooter elétrica Xplore 500 W", "esporte"),
+    "2bHdFbq": None,  # 29/10 · MLB4950691789 pausado em 24/10 (tools/explicador/afiliado_links.md, canal-afiliado); G1 reprovava
     "26uyPHY": ("Caixa de som JBL Boombox 4", "eletronicos"),
     "1bqYJz9": ("Notebook Acer ANV15 com RTX 4050", "escritorio"),
     "1TfXDuo": ("Smart TV Philco 50\" 4K Roku TV", "eletronicos"),
