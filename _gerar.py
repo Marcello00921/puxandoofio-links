@@ -136,11 +136,12 @@ COM_POST = {"1rwicCP", "2iEuBq9", "26ar6rh", "1AScefL"}  # moedor, torneira, mul
 # Título curto (sem promessa do vendedor: "sem CNH", "tira atraso", "antimofo", "original"...) e categoria,
 # por código do meli.la. None = fora da página, com a razão.
 CURTO = {
-    "2bHdFbq": None,  # 29/10 · MLB4950691789 pausado em 24/10 (tools/explicador/afiliado_links.md, canal-afiliado); G1 reprovava
+    # 2bHdFbq (MLB4950691789, pausado 24/10) saiu de produtos.json em 30/11: o cartão passou ao 1yS2KjX abaixo
+    "1yS2KjX": ("Scooter elétrica Xplore 48 V, 500 W", "esporte"),  # 30/11 · MLB5663911748 ativo (web_fetch 30/11), canal-afiliado
     "26uyPHY": ("Caixa de som JBL Boombox 4", "eletronicos"),
-    "1bqYJz9": ("Notebook Acer ANV15 com RTX 4050", "escritorio"),
+    "1bqYJz9": None,  # 30/11 · MLB7539662288 "Anúncio pausado" (web_fetch 30/11, canal-afiliado)
     "1TfXDuo": ("Smart TV Philco 50\" 4K Roku TV", "eletronicos"),
-    "1bQVXJE": ("Máquina de lavar Electrolux 13 kg", "eletrodomesticos"),
+    "1bQVXJE": None,  # 30/11 · MLB5262878655 "Anúncio pausado" (web_fetch 30/11, canal-afiliado)
     "2GvvMze": ("Esteira ergométrica dobrável", "esporte"),
     "2sxN6N2": ("Notebook ASUS Vivobook Go 15, Ryzen 5", "escritorio"),
     "31yHAFH": ("Parafusadeira e chave de impacto GDX 18V-285, 2 baterias", "ferramentas"),
@@ -381,6 +382,9 @@ header p{margin:2px 0 0;color:var(--cinza);font-size:.92rem}
 header .ia{font-size:.78rem}
 a.guia{display:flex;align-items:center;gap:8px;min-height:48px;margin:6px 0 0;padding:4px 10px;border:2px solid var(--fio);border-radius:8px;color:var(--graf);text-decoration:none;font-size:.86rem;line-height:1.2;background:var(--cartao)}
 a.guia strong{flex:1}
+a.guia-gratis{display:flex;align-items:center;gap:8px;min-height:44px;margin:6px 0 0;padding:4px 10px;border-radius:8px;color:#fff;text-decoration:none;font-size:.86rem;line-height:1.2;background:var(--fio)}
+a.guia-gratis strong{flex:1}
+.guia-ler{font-weight:800;white-space:nowrap}
 .guia-selo{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--fio);white-space:nowrap}
 .guia-preco{font-weight:800;white-space:nowrap}
 h2.titulo{font-size:1.1rem;font-weight:800;color:var(--graf);margin:0 0 10px}
@@ -662,6 +666,38 @@ def escrever_pinterest(itens, pasta: Path = AQUI, agrodoc: Path = AGRODOC, ns=NS
                                            newline="\n")
     return {"paginas": len(refs), "no_feed": len(no_feed), "alheios": len(alheios),
             "sem_capa": [r["arq"] for r in refs if not r["capa"]]}
+
+
+# 29/11 · sitemap.xml e robots.txt (auditoria das frentes 29/11: o /sitemap.xml do Pages devolvia a home, 200 text/html).
+# Lista a home e cada p/<MLB>.html que existe na pasta. lastmod só onde a data é REAL (a do post em publicados.json;
+# a auditoria mostrou que o carimbo do dia do build em todas as URLs não prova nada); sem data conhecida, sem lastmod.
+def sitemap_xml(pasta: Path = AQUI, site: str = SITE) -> str:
+    try:
+        pub = json.loads((pasta / "publicados.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pub = []
+    datas = {x.get("pagina"): x.get("data") for x in pub if isinstance(x, dict) and x.get("pagina")}
+    urls = [(site, max([d for d in datas.values() if d] or [""]))]
+    for f in sorted((pasta / "p").glob("*.html")) if (pasta / "p").is_dir() else []:
+        rel = "p/" + f.name
+        urls.append((site + rel, datas.get(rel) or ""))
+    linhas = []
+    for loc, d in urls:
+        lm = f"<lastmod>{d}</lastmod>" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d or "") else ""
+        linhas.append(f"  <url><loc>{html.escape(loc)}</loc>{lm}</url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(linhas) + "\n</urlset>\n")
+
+
+def escrever_sitemap(pasta: Path = AQUI, site: str = SITE) -> int:
+    """Grava sitemap.xml e robots.txt (com a linha Sitemap:). Devolve o número de URLs."""
+    xml = sitemap_xml(pasta, site)
+    (pasta / "sitemap.xml").write_text(xml, encoding="utf-8", newline="\n")
+    (pasta / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site}sitemap.xml\n", encoding="utf-8",
+                                      newline="\n")
+    return xml.count("<url>")
+
+
 # Referrer (12/10, córtex): o no-referrer de 08/10 (9e46dec, sem razão escrita no commit nem no gerador) escondia do ML
 # a origem do clique, e o ML só paga "os meios informados no registro". Agora strict-origin-when-cross-origin: o ML vê
 # a origem (marcello00921.github.io), sem o caminho. O fetch do contador segue sem referrer (não precisa).
@@ -906,10 +942,20 @@ GUIA = {"cod": "guia", "titulo": "Guia de Claude Code em PDF", "preco": "R$ 39,9
         "link": "https://pay.kiwify.com.br/LClZD5P?utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
 
 
-def _bloco_guia(g=GUIA, e=html.escape) -> str:
-    return (f'    <a class="guia" href="{e(g["link"])}" data-cod="{e(g["cod"])}" rel="noopener">'
+# 28/11 · a faixa leva primeiro ao conteúdo GRÁTIS (capítulos no site + amostra em PDF) e só depois à compra: o
+# checkout direto deu 34 visitas e 0 clique (monitor_venda --trafego, 28/11). O a.guia (compra) segue idêntico.
+GUIA_GRATIS = {"cod": "guia-gratis", "texto": "Aprenda grátis: capítulos do guia de Claude Code", "rotulo": "Ler",
+               "link": "https://guia.agrodocai.com.br/?utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
+
+
+def _bloco_guia(g=GUIA, e=html.escape, gr=GUIA_GRATIS) -> str:
+    if not g:
+        return ""
+    gratis = (f'    <a class="guia-gratis" href="{e(gr["link"])}" data-cod="{e(gr["cod"])}" rel="noopener">'
+              f'<strong>{e(gr["texto"])}</strong> <span class="guia-ler">{e(gr["rotulo"])}</span></a>\n') if gr else ""
+    return (gratis + f'    <a class="guia" href="{e(g["link"])}" data-cod="{e(g["cod"])}" rel="noopener">'
             f'<span class="guia-selo">Do próprio canal</span> <strong>{e(g["titulo"])}</strong> '
-            f'<span class="guia-preco">{e(g["preco"])}</span></a>\n') if g else ""
+            f'<span class="guia-preco">{e(g["preco"])}</span></a>\n')
 
 
 # 20/10 · Amazon na bio (decisão do córtex; Marcello 20/10: "não entrou nem 1 centavo de nada ainda"). Os links vêm do
@@ -1051,9 +1097,13 @@ def main():
         return 1
     if "--conferir" in sys.argv:
         return 0
+    if "--sitemap" in sys.argv:          # 29/11 · sem rede: só sitemap.xml + robots.txt do que já está em p/
+        print("sitemap.xml gravado:", escrever_sitemap(), "URLs")
+        return 0
     if "--so-html" in sys.argv:          # sem rede: reescreve index.html da fotografia _estado.json (preço, fila etc.)
         (AQUI / "index.html").write_text(gerar(itens, NS, rec), encoding="utf-8", newline="\n")
         print("index.html regravado de _estado.json:", (AQUI / "index.html").stat().st_size, "bytes")
+        print("sitemap.xml gravado:", escrever_sitemap(), "URLs")
         return 0
     if "--links" in sys.argv:
         print("| post | tema | produto (título do cartão) | link |\n|---|---|---|---|")
@@ -1076,6 +1126,7 @@ def main():
     pin = escrever_pinterest(itens)
     print(f"Pinterest: {pin['paginas']} páginas p/, {pin['no_feed']} no feed.xml (postados com capa), "
           f"{pin['alheios']} itens da rotina preservados; sem capa: {pin['sem_capa']}")
+    print("sitemap.xml gravado:", escrever_sitemap(), "URLs")
     return 0
 
 
