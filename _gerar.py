@@ -414,6 +414,9 @@ a.guia{display:flex;align-items:center;gap:8px;min-height:48px;margin:6px 0 0;pa
 a.guia strong{flex:1}
 a.guia-gratis{display:flex;align-items:center;gap:8px;min-height:44px;margin:6px 0 0;padding:4px 10px;border-radius:8px;color:#fff;text-decoration:none;font-size:.86rem;line-height:1.2;background:var(--fio)}
 a.guia-gratis strong{flex:1}
+a.destaque{display:flex;align-items:center;gap:8px;min-height:52px;margin:10px 0 0;padding:6px 12px;border-radius:10px;color:#fff;text-decoration:none;font-size:.95rem;line-height:1.2;background:var(--cta)}
+a.destaque strong{flex:1}
+a.destaque:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .guia-ler{font-weight:800;white-space:nowrap}
 .guia-selo{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--fio);white-space:nowrap}
 .guia-preco{font-weight:800;white-space:nowrap}
@@ -485,6 +488,7 @@ footer a{color:#5E0810}
 .produto .foto{display:block;background:#fff;aspect-ratio:1/1}
 .produto .foto img{display:block;width:100%;height:100%;object-fit:contain}
 .produto .preco{font-size:.86rem;font-weight:400;color:var(--cinza)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 """
 
 # Contador (ver docstring). `__NS__` é trocado pelo namespace na geração. O clique NÃO tem preventDefault: o link segue
@@ -1006,6 +1010,15 @@ GUIA_GRATIS = {"cod": "guia-gratis", "texto": "Aprenda grátis: capítulos do gu
                "link": "https://guia.agrodocai.com.br/?utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
 
 
+def _destaque_natal() -> str:
+    """01/12 · o carrossel do TikTok diz «Na bio: achado nº N» e a bio aponta para esta home: o destaque no topo leva à
+    página numerada (natal/amigo-secreto-ate-50-reais), visível na 1ª tela do celular. Só aparece se a página existe."""
+    if not (AQUI / "natal" / "amigo-secreto-ate-50-reais.html").is_file():
+        return ""
+    return ('    <a class="destaque" href="natal/amigo-secreto-ate-50-reais">'
+            '<strong>Amigo secreto até R$ 50: achados numerados</strong> <span class="guia-ler">Ver →</span></a>\n')
+
+
 def _bloco_guia(g=GUIA, e=html.escape, gr=GUIA_GRATIS) -> str:
     if not g:
         return ""
@@ -1139,7 +1152,7 @@ def gerar(itens, ns=NS, rec=None, estado=None):
     <h1>Puxando o Fio</h1>
     <p>Os produtos dos vídeos e outros achados.</p>
     <p class="ia">Os vídeos do canal têm narração com voz sintética (IA).</p>
-{_bloco_guia()}  </header>
+{_destaque_natal()}{_bloco_guia()}  </header>
 {bloco}{ofertas}{amazon}  <h2 class="titulo" id="t-todos">Todos os produtos</h2>
   <div class="barra">
     <input id="busca" class="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" autocomplete="off">

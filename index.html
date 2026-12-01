@@ -25,6 +25,9 @@ a.guia{display:flex;align-items:center;gap:8px;min-height:48px;margin:6px 0 0;pa
 a.guia strong{flex:1}
 a.guia-gratis{display:flex;align-items:center;gap:8px;min-height:44px;margin:6px 0 0;padding:4px 10px;border-radius:8px;color:#fff;text-decoration:none;font-size:.86rem;line-height:1.2;background:var(--fio)}
 a.guia-gratis strong{flex:1}
+a.destaque{display:flex;align-items:center;gap:8px;min-height:52px;margin:10px 0 0;padding:6px 12px;border-radius:10px;color:#fff;text-decoration:none;font-size:.95rem;line-height:1.2;background:var(--cta)}
+a.destaque strong{flex:1}
+a.destaque:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .guia-ler{font-weight:800;white-space:nowrap}
 .guia-selo{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--fio);white-space:nowrap}
 .guia-preco{font-weight:800;white-space:nowrap}
@@ -96,6 +99,7 @@ footer a{color:#5E0810}
 .produto .foto{display:block;background:#fff;aspect-ratio:1/1}
 .produto .foto img{display:block;width:100%;height:100%;object-fit:contain}
 .produto .preco{font-size:.86rem;font-weight:400;color:var(--cinza)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -105,6 +109,7 @@ footer a{color:#5E0810}
     <h1>Puxando o Fio</h1>
     <p>Os produtos dos vídeos e outros achados.</p>
     <p class="ia">Os vídeos do canal têm narração com voz sintética (IA).</p>
+    <a class="destaque" href="natal/amigo-secreto-ate-50-reais"><strong>Amigo secreto até R$ 50: achados numerados</strong> <span class="guia-ler">Ver →</span></a>
     <a class="guia-gratis" href="https://guia.agrodocai.com.br/?utm_source=tiktok&amp;utm_medium=bio&amp;utm_campaign=vitrine" data-cod="guia-gratis" rel="noopener"><strong>Aprenda grátis: capítulos do guia de Claude Code</strong> <span class="guia-ler">Ler</span></a>
     <a class="guia" href="https://pay.kiwify.com.br/LClZD5P?utm_source=tiktok&amp;utm_medium=bio&amp;utm_campaign=vitrine" data-cod="guia" rel="noopener"><span class="guia-selo">Do próprio canal</span> <strong>Guia de Claude Code em PDF</strong> <span class="guia-preco">R$ 39,90</span></a>
   </header>
