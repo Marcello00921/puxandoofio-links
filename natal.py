@@ -133,7 +133,7 @@ def _pagina(titulo, desc, corpo, canon, jsonld, pag, e=html.escape) -> str:
 
 
 def _outros(slug_atual, e=html.escape) -> str:
-    lis = "".join(f'<li><a href="{s}.html">{e(t)}</a></li>' for s, t, *_ in GUIAS if s != slug_atual)
+    lis = "".join(f'<li><a href="{s}">{e(t)}</a></li>' for s, t, *_ in GUIAS if s != slug_atual)
     return f'  <nav aria-label="Outros guias"><h2>Outros guias de Natal</h2><ul>{lis}</ul></nav>'
 
 
@@ -421,7 +421,7 @@ def _t_topo(d, e=html.escape) -> str:
 
 def _t_trilho(slug) -> str:
     e = html.escape
-    lis = "".join(f'<li><a href="{s}.html"{" aria-current=" + chr(34) + "page" + chr(34) if s == slug else ""}>'
+    lis = "".join(f'<li><a href="{s}"{" aria-current=" + chr(34) + "page" + chr(34) if s == slug else ""}>'
                   f'{e(t.replace("Presentes de Natal ", "").replace(" no Natal", "").replace(" no Mercado Livre", "").strip().capitalize())}</a></li>'
                   for s, t, *_ in GUIAS)
     return f'<nav class="trilho" aria-label="Trocar de guia"><ul>{lis}</ul></nav>'
@@ -489,7 +489,7 @@ def _sp_secao(slug, e=html.escape) -> str:
 
 
 def _t_outros(slug, e=html.escape) -> str:
-    lis = "".join(f'<li><a href="{s}.html">{e(t)}</a></li>' for s, t, *_ in GUIAS if s != slug)
+    lis = "".join(f'<li><a href="{s}">{e(t)}</a></li>' for s, t, *_ in GUIAS if s != slug)
     return f'<nav class="outros" aria-label="Outros guias"><h2>Outros guias de Natal</h2><ul>{lis}</ul></nav>'
 
 
@@ -507,7 +507,7 @@ def escrever() -> dict:
     for slug, titulo, desc, abre, cods in GUIAS:
         itens = [prod[c] for c in cods if c in prod]
         faltou += [f"{slug}:{c}" for c in cods if c not in prod]
-        canon = f"{g.SITE}natal/{slug}.html"
+        canon = f"{g.SITE}natal/{slug}"
         ld = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": titulo,
                          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["titulo"],
                                               "url": p["link"]} for i, p in enumerate(itens + sp.do_guia(slug))]},
@@ -530,7 +530,7 @@ def escrever() -> dict:
         tira = "".join(f'<img src="{e(g.foto_320(p["foto"]))}" width="320" height="320" {carga} decoding="async" alt="">'
                        for p in itens[:3])
         txt = f'<h2>{e(titulo)}</h2><p class="desc">{e(desc)}</p><p class="qtd">{len(itens)} presentes</p>'
-        cartoes.append(f'<li><a href="{slug}.html"><div class="tira">{tira}</div>{txt}</a></li>')
+        cartoes.append(f'<li><a href="{slug}"><div class="tira">{tira}</div>{txt}</a></li>')
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Guias de presentes de Natal"},
                     ensure_ascii=False)
     abre_html = ('<h1>Guias de presentes de Natal</h1><p class="lead">Dez listas curtas, separadas por quem vai ganhar. '
@@ -544,7 +544,7 @@ def escrever() -> dict:
     for p in sp.itens():
         if not p.get("foto"):
             continue
-        canon = f"{g.SITE}natal/{p['guias'][0]}.html"
+        canon = f"{g.SITE}natal/{p['guias'][0]}"
         pins_sp.append({"Title": f"Presente de Natal na Shopee: {p['titulo']}"[:100], "Media URL": p["foto"],
                         "Pinterest board": "Presentes de Natal", "Thumbnail": "",
                         "Description": (f"{p['para']} #publi · link de afiliado da Shopee. {sp.DECLARACAO}")[:500],
@@ -578,7 +578,7 @@ def conferir() -> int:
         if n_sp and (t.count("https://s.shopee.com.br/") < 2 * n_sp or "Também na Shopee" not in t
                      or "Sou afiliado da Shopee" not in t):
             erros.append(f"{slug}: seção Shopee incompleta ({t.count('https://s.shopee.com.br/')} links, esperado {2 * n_sp})")
-        if f"natal/{slug}.html" not in sm:
+        if f"natal/{slug}</loc>" not in sm:
             erros.append(f"{slug}: fora do sitemap")
     print("\n".join(erros) or f"ok · {len(GUIAS)} guias com #publi, links ML e no sitemap")
     return 1 if erros else 0

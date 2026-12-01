@@ -1,7 +1,7 @@
 """01/12 · produtos Shopee da vitrine e dos guias de Natal (Marcello, 01/12: «precisamos inundar a internet com nossos
 links, tanto da shopee, quanto do ML»).
 
-Fonte: agrodoc saida/canal/afiliado_01dez/SHOPEE_LINKS.md (10 links gerados no portal de afiliados em 01/12, botão
+Fonte: agrodoc saida/canal/afiliado_01dez/SHOPEE_LINKS.md (10 links gerados; o sp09, pré-treino, saiu em 01/12: suplemento com cafeína = saúde com cara de orientação, vetado) no portal de afiliados em 01/12, botão
 «Obter link»). Título curto sem promessa do vendedor (nada de «cancelamento de ruído» num fone de R$ 40). Sem preço na
 página: ele muda e só a Shopee o mostra. A foto do anúncio vem de shopee_fotos.json (lida no portal logado); sem foto,
 o cartão sai só com o texto. Uma lista só: natal.py, _gerar.py, os pins e os carrosséis leem daqui (REGRA #-1).
@@ -41,9 +41,6 @@ ITENS = [
     ("sp08", "Kit de utensílios de silicone para cozinha", "https://s.shopee.com.br/9zzk4mavBu", "cozinha",
      ["presentes-de-natal-para-a-cozinha", "achadinhos-de-natal-mercado-livre"],
      "Espátula, concha e pegador que não riscam a panela antiaderente."),
-    ("sp09", "Pré-treino 300 g sabor tangerina", "https://s.shopee.com.br/2qWZXcB0JG", "fitness",
-     ["presentes-de-natal-fitness"],
-     "Para quem já usa suplemento; o rótulo lista cafeína, beta-alanina e taurina."),
     ("sp10", "Kit Vonixx V-Floc e Tok Final para lavar o carro", "https://s.shopee.com.br/2LaIwhU5rQ", "carro",
      ["presentes-de-natal-para-quem-tem-carro", "presentes-de-natal-para-ele"],
      "Shampoo e finalizador de marca conhecida para quem lava o carro no sábado."),
