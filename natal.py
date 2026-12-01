@@ -71,6 +71,13 @@ ROTULO = ("<strong>#publi</strong> · Link de afiliado: o canal ganha comissão 
           "para você. " + g.AVISO_IA)
 
 
+def _ld(obj) -> str:
+    """01/12 · JSON-LD dentro de <script>: json.dumps cru deixa um título com fecha-script quebrar a página.
+    Angulo-abre, angulo-fecha e e-comercial viram escape JSON (barra, u, 4 hex); o parser devolve o mesmo texto."""
+    return (json.dumps(obj, ensure_ascii=False).replace(chr(60), chr(92) + "u003c").replace(chr(62), chr(92) + "u003e")
+            .replace(chr(38), chr(92) + "u0026"))
+
+
 def produtos() -> dict:
     d = json.loads((AQUI / "produtos.json").read_text(encoding="utf-8"))
     out = {}
@@ -79,8 +86,9 @@ def produtos() -> dict:
         if p.get("status") != "OK" or (cod in g.CURTO and g.CURTO[cod] is None):   # None = vetado pelo refutador
             continue
         curto = g.CURTO.get(cod)
-        if isinstance(curto, (tuple, list)) and curto and isinstance(curto[0], str):
-            p = dict(p, titulo=curto[0])          # título sem promessa do vendedor
+        if not (isinstance(curto, (tuple, list)) and curto and isinstance(curto[0], str)):
+            continue                              # 01/12 · sem título CURTO não entra (como o montar_itens); o bruto do vendedor não vai à página
+        p = dict(p, titulo=curto[0])              # título sem promessa do vendedor
         out[cod] = p
     return out
 
@@ -508,10 +516,9 @@ def escrever() -> dict:
         itens = [prod[c] for c in cods if c in prod]
         faltou += [f"{slug}:{c}" for c in cods if c not in prod]
         canon = f"{g.SITE}natal/{slug}"
-        ld = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": titulo,
+        ld = _ld({"@context": "https://schema.org", "@type": "ItemList", "name": titulo,
                          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["titulo"],
-                                              "url": p["link"]} for i, p in enumerate(itens + sp.do_guia(slug))]},
-                        ensure_ascii=False)
+                                              "url": p["link"]} for i, p in enumerate(itens + sp.do_guia(slug))]})
         abre_html = (f'<h1>{e(titulo)}</h1><p class="lead">{e(abre)}</p>'
                      f'<p class="conta">{len(itens)} presentes, com a foto do anúncio e link direto</p>')
         corpo = (f'<ul class="lista">{"".join(_t_item(p, d, n, est) for n, p in enumerate(itens))}</ul>\n'
@@ -531,8 +538,7 @@ def escrever() -> dict:
                        for p in itens[:3])
         txt = f'<h2>{e(titulo)}</h2><p class="desc">{e(desc)}</p><p class="qtd">{len(itens)} presentes</p>'
         cartoes.append(f'<li><a href="{slug}"><div class="tira">{tira}</div>{txt}</a></li>')
-    ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Guias de presentes de Natal"},
-                    ensure_ascii=False)
+    ld = _ld({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Guias de presentes de Natal"})
     abre_html = ('<h1>Guias de presentes de Natal</h1><p class="lead">Dez listas curtas, separadas por quem vai ganhar. '
                  'Cada presente tem a foto do anúncio e o link direto para o Mercado Livre.</p>')
     corpo = f'<ul class="guias">{"".join(cartoes)}</ul>'
