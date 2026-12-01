@@ -438,7 +438,8 @@ h2.titulo{font-size:1.1rem;font-weight:800;color:var(--graf);margin:0 0 10px}
 @media (min-width:640px){.trilho{grid-auto-columns:210px}}
 .card,.mini{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .mini{scroll-snap-align:start}
-.amz{position:relative;background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;scroll-snap-align:start}
+.amz .selo-video{position:static;align-self:flex-start;margin:0 0 2px}
+.amz{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;scroll-snap-align:start}
 .amz h3{margin:0;font-size:.9rem}
 .card[hidden],.ofertas[hidden]{display:none}
 .card .foto,.mini .foto{display:block;background:#fff;aspect-ratio:1/1}
