@@ -40,11 +40,23 @@ ITENS = [
      "Água gelada na academia, na praia ou no carro; a capa evita escorregar da mão."),
     ("sp08", "Kit de utensílios de silicone para cozinha", "https://s.shopee.com.br/9zzk4mavBu", "cozinha",
      ["presentes-de-natal-para-a-cozinha", "achadinhos-de-natal-mercado-livre"],
-     "Espátula, concha e pegador que não riscam a panela antiaderente."),
+     "Espátula, concha e pegador de silicone; o anúncio diz que são para panela antiaderente."),
     ("sp10", "Kit Vonixx V-Floc e Tok Final para lavar o carro", "https://s.shopee.com.br/2LaIwhU5rQ", "carro",
      ["presentes-de-natal-para-quem-tem-carro", "presentes-de-natal-para-ele"],
      "Shampoo e finalizador de marca conhecida para quem lava o carro no sábado."),
 ]
+
+
+# 01/12 · preço do card no portal de afiliados (SHOPEE_LINKS.md, lido em 01/12). Só serve para a página «amigo secreto
+# até R$ 50» escolher o que entra e dizer «custava R$ X em 01/12»: o preço de hoje é o da Shopee (a página diz isso).
+PRECO_0112 = {"sp01": 42.89, "sp02": 95.99, "sp03": 105.90, "sp04": 28.99, "sp05": 44.99, "sp06": 20.99,
+              "sp07": 32.99, "sp08": 18.90}
+LEITURA_PRECO = "01/12/2026"
+
+
+def numero(i: str) -> int:
+    """«Achado nº N» estável: o número do id (sp04 → 4). O vídeo/carrossel diz o número; a página da bio mostra o mesmo."""
+    return int(i[2:])
 
 
 def fotos() -> dict:
@@ -57,7 +69,8 @@ def fotos() -> dict:
 
 def itens() -> list:
     f = fotos()
-    return [dict(id=i, titulo=t, link=l, categoria=c, guias=gs, para=p, foto=f.get(l))
+    return [dict(id=i, titulo=t, link=l, categoria=c, guias=gs, para=p, foto=f.get(l), n=numero(i),
+                 preco_0112=PRECO_0112.get(i))
             for i, t, l, c, gs, p in ITENS if l.startswith("https://s.shopee.com.br/")]
 
 
