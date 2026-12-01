@@ -2,15 +2,19 @@
  "cliques": {
   "1rwicCP": 1
  },
- "cliques_lido_em": "2026-10-29T10:13-04:00",
+ "cliques_lido_em": "2026-12-01T08:44-04:00",
  "fila": {
-  "cods": [],
+  "cods": [
+   "1TGv8Ad",
+   "1mH7zn2",
+   "1JCnTgF"
+  ],
   "depois_de": [
    "2UDwyp1"
   ]
  },
  "fora": {},
- "gerado_em": "2026-11-30T08:56:05-03:00",
+ "gerado_em": "2026-12-01T09:44:25-03:00",
  "precos": {},
  "vendidos": {
   "14Y6TNV": 1000,

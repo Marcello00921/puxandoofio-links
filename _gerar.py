@@ -309,8 +309,31 @@ def posts_afiliado(itens, agrodoc: Path = AGRODOC) -> list:
         cod = link_fila.get(tema) or link_pauta.get(tema) or ""
         if cod in na_pagina:
             posts.append({"cod": cod, "tema": tema, "postado": str(x.get("em") or "")})
+    # 01/12 · aposta 3 (saida/canal/afiliado_01dez/APOSTAS_NO_AR.md): o carrossel de achadinho publicado pela esteira
+    # também é post do canal, e quem vem dele pela bio tem de achar o produto no topo. Só de CARROSSEL_DESDE em diante:
+    # os carrosséis de 08/10 não mudam a página de hoje.
+    for pj in _carrosseis(agrodoc):
+        cod, quando = _cod(pj.get("link_bio")), str(pj.get("postado_em") or "")
+        if pj.get("publicado") and quando[:10] >= CARROSSEL_DESDE and cod in na_pagina:
+            posts.append({"cod": cod, "tema": str(pj.get("tema") or ""), "postado": quando, "tipo": "carrossel"})
     posts.sort(key=lambda p: p["postado"], reverse=True)
     return posts
+
+
+CARROSSEL_DESDE = "2026-12-01"
+
+
+def _carrosseis(agrodoc: Path = AGRODOC) -> list:
+    """post.json de cada carrossel de foto (saida/explicador/carrossel_*/<tema>/), na ordem do nome da pasta."""
+    out = []
+    for arq in sorted((agrodoc / "saida" / "explicador").glob("carrossel_*/*/post.json")):
+        try:
+            pj = json.loads(arq.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(pj, dict):
+            out.append(pj)
+    return out
 
 
 def recentes(itens, agrodoc: Path = AGRODOC, n: int = RECENTES) -> list:
@@ -356,6 +379,13 @@ def na_fila(itens, agrodoc: Path = AGRODOC, postados=()) -> list:
         ja.add(cod)
         m = re.search(r'o item é "([^"]+)"', str(it.get("legenda_af") or ""))
         out.append({"cod": cod, "tema": str(it.get("tema") or ""), "nome": m.group(1) if m else None})
+    for pj in _carrosseis(agrodoc):      # 01/12 · o carrossel de achadinho pronto (aposta 1), ainda sem post
+        cod = _cod(pj.get("link_bio"))
+        if pj.get("publicado") or str(pj.get("preparado_em") or "") < CARROSSEL_DESDE or cod not in na_pagina or cod in ja:
+            continue
+        ja.add(cod)
+        # o nome que a legenda cita = o título do post (zernio.content): tem de ser o título do cartão
+        out.append({"cod": cod, "tema": str(pj.get("tema") or ""), "nome": (pj.get("zernio") or {}).get("content")})
     return out
 
 
@@ -681,6 +711,10 @@ def sitemap_xml(pasta: Path = AQUI, site: str = SITE) -> str:
     for f in sorted((pasta / "p").glob("*.html")) if (pasta / "p").is_dir() else []:
         rel = "p/" + f.name
         urls.append((site + rel, datas.get(rel) or ""))
+    # 01/12 · guias de Natal (natal.py): indexáveis, entram no sitemap com o carimbo do arquivo
+    for f in sorted((pasta / "natal").glob("*.html")) if (pasta / "natal").is_dir() else []:
+        rel = "natal/" + ("" if f.name == "index.html" else f.name)
+        urls.append((site + rel, dt.date.fromtimestamp(f.stat().st_mtime).isoformat()))
     linhas = []
     for loc, d in urls:
         lm = f"<lastmod>{d}</lastmod>" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d or "") else ""
@@ -891,11 +925,11 @@ def _mini(i, est, videos, e=html.escape) -> str:
             f'{_cta(href, cod)}</div></li>')
 
 
-def _destaque(i, est, e=html.escape) -> str:
+def _destaque(i, est, e=html.escape, selo="Do vídeo mais recente") -> str:
     href, cod = f"https://meli.la/{i['cod']}", e(i["cod"])
     return (f'<article class="destaque" data-mlb="{_mlb(i)}" data-cod="{cod}">'
             f'{_foto(href, cod, i["foto_grande"], i["titulo"], 500, "fetchpriority=" + chr(34) + "high" + chr(34))}'
-            f'<div class="corpo"><p class="selo-video">Do vídeo mais recente</p><h3>{e(i["titulo"])}</h3>'
+            f'<div class="corpo"><p class="selo-video">{e(selo)}</p><h3>{e(i["titulo"])}</h3>'
             f'{_preco(i["cod"], est)}{_vendidos(i["cod"], est)}{_cta(href, cod)}</div></article>')
 
 
@@ -907,6 +941,8 @@ def _bloco_recente(itens, rec, est, videos, fila=None) -> str:
     ordem = [r["cod"] for r in rec or [] if r["cod"] in por_cod]
     if not ordem:
         return ""
+    selo = ("Do post mais recente" if rec[0].get("tipo") == "carrossel" and rec[0]["cod"] == ordem[0]
+            else "Do vídeo mais recente")
     ordem += [t[0] for t in DOS_VIDEOS if t[0] in COM_POST and t[0] in por_cod and t[0] not in ordem]
     fila = fila or {}
     dia = set(fila.get("depois_de") or [])
@@ -915,7 +951,7 @@ def _bloco_recente(itens, rec, est, videos, fila=None) -> str:
     resto = "".join(_mini(por_cod[c], est, set()) for c in ordem[1:])
     return ('  <section class="recente" aria-labelledby="t-recente">\n'
             '    <h2 class="titulo" id="t-recente">Produtos dos vídeos</h2>\n'
-            f'    {_destaque(por_cod[ordem[0]], est)}\n'
+            f'    {_destaque(por_cod[ordem[0]], est, selo=selo)}\n'
             + (f'    <ul class="trilho" aria-label="Outros produtos dos vídeos">{resto}</ul>\n' if resto else "")
             + '  </section>\n')
 
@@ -932,6 +968,28 @@ def _bloco_ofertas(itens, est, videos) -> str:
             '    <p class="sub">Desconto que o próprio Mercado Livre mostra, na hora da leitura do preço.</p>\n'
             f'    <ul class="trilho" aria-label="Produtos em oferta">{"".join(_mini(i, est, videos) for i in com)}</ul>\n'
             '  </section>\n')
+
+
+# 01/12 · aposta 3: "Presentes de Natal", logo abaixo do produto do post. Lista fixa e curta, só de categoria que paga
+# 16% ou 12% ao afiliado generalista e que custava até R$ 150 na última leitura do anúncio (afiliado_links.md, 09/10 a
+# 28/11). A página não promete o preço de hoje: ele só aparece quando a API o lê (_preco). Petisco (Churu) fora:
+# alimento pode pagar 0%. Métrica: clique ÷ visita de fora no contador (base 1 em 59 = 1,7% até 01/12).
+NATAL = ("1TGv8Ad", "1JCnTgF", "1mH7zn2", "25uLCyz", "2ce9rap")
+
+
+def _bloco_natal(itens, est, videos) -> str:
+    por_cod = {i["cod"]: i for i in itens}
+    lis = "".join(_mini(por_cod[c], est, videos) for c in NATAL if c in por_cod)
+    if not lis:
+        return ""
+    nl = chr(10)
+    return ('  <section class="ofertas natal" aria-labelledby="t-natal">' + nl +
+            '    <h2 class="titulo" id="t-natal">Presentes de Natal</h2>' + nl +
+            '    <p class="sub">Achados que custavam até R$ 150 na última vez que o canal leu o anúncio. '
+            'O preço de hoje é o do Mercado Livre.</p>' + nl +
+            f'    <ul class="trilho" aria-label="Presentes de Natal">{lis}</ul>' + nl +
+            '    <p class="sub"><a href="natal/">Mais ideias: 10 guias de presentes de Natal</a></p>' + nl +
+            '  </section>' + nl)
 
 
 # 17/10 · ponte canal → guia: os vídeos de chamada do guia (cep_guia, cartao_luhn_guia, cpf_identidade_guia) mandam à
@@ -1012,7 +1070,7 @@ def gerar(itens, ns=NS, rec=None, estado=None):
     fila = est.get("fila") or {}
     # a conferência do contador remonta rec pelo bloco, que traz a fila: produto da fila nunca vira post aqui
     rec = [r for r in rec or [] if r["cod"] not in fora and r["cod"] not in set(fila.get("cods") or [])]
-    videos = set(COM_POST) | {r["cod"] for r in rec}
+    videos = set(COM_POST) | {r["cod"] for r in rec if r.get("tipo") != "carrossel"}   # "Do vídeo" só com vídeo
     cliques = est.get("cliques") or {}
     itens = ordenar(itens, est, videos)
     contagem = {k: 0 for k in CATS}
@@ -1029,7 +1087,7 @@ def gerar(itens, ns=NS, rec=None, estado=None):
             chips.append(f'<button type="button" class="chip" data-cat="{k}" aria-pressed="false">{e(rot)} <span>{contagem[k]}</span></button>')
     cards = [_card(i, est, videos, cliques) for i in itens]
     bloco = _bloco_recente(itens, rec, est, videos, fila)
-    ofertas = _bloco_ofertas(itens, est, videos)
+    ofertas = _bloco_natal(itens, est, videos) + _bloco_ofertas(itens, est, videos)
     amz = amazon_itens()
     amazon = _bloco_amazon(amz)
     publi_amz = (f' Na Amazon: {e(AMAZON_DECLARACAO)}' if amz else "")
