@@ -11,6 +11,7 @@ Uso: python natal.py           → grava páginas, pins e sitemap (via _gerar.es
 import csv
 import html
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -134,10 +135,351 @@ def _outros(slug_atual, e=html.escape) -> str:
     return f'  <nav aria-label="Outros guias"><h2>Outros guias de Natal</h2><ul>{lis}</ul></nav>'
 
 
-def escrever() -> dict:
-    prod = produtos()
-    PASTA.mkdir(exist_ok=True)
+
+# ── 01/12 ~10:45 · TEMA d1 «Fio noturno» (Marcello: «Natal 1, Guaita 1»), portado de saida/casa/paginas_pro_01dez/natal/_src/natal_pro.py.
+#    Só o visual mudou; links, #publi, aviso, JSON-LD, canonical e contador (g.NS) seguem os de cima.
+TEMA = "d1"
+FONTES = AQUI / "_fontes_natal"
+# Linha «para quem» de cada produto: uso do presente, sem promessa de desempenho nem número que o anúncio não dá.
+PARA = {
+    "1TGv8Ad": "Para quem gosta de variar o cheiro no dia a dia: três frascos no mesmo kit.",
+    "1JCnTgF": "Para quem vai voltar para a academia em janeiro.",
+    "1mH7zn2": "Para dar vida a um canto da sala sem precisar regar.",
+    "2ce9rap": "Para calibrar o pneu em casa, sem depender do posto.",
+    "1qQ7uEq": "Para treinar e correr com música, sem fio no caminho.",
+    "26h1ykX": "Para quem usa perfume marcante à noite.",
+    "2CZHkCm": "Para quem joga no Xbox ou no PC e precisa de um segundo controle.",
+    "31yHAFH": "Para quem faz obra e montagem pesada: já vem com duas baterias.",
+    "1Yi6fky": "Para piloto e garupa conversarem na estrada.",
+    "2HaDjRs": "Para trocar o som original do carro e ouvir música do celular.",
+    "1UfDpUm": "Para quem gosta de perfume doce e de presença.",
+    "1Hmbnbt": "Para montar a cozinha nova, inclusive com fogão de indução.",
+    "1cyXGyb": "Para a limpeza rápida do dia a dia, sem puxar fio pela casa.",
+    "24ghTLF": "Para quem tem PS5 e joga acompanhado.",
+    "28fu5FJ": "Para montar o canto de jogo ou de estudo.",
+    "26uyPHY": "Para o churrasco e a beira da piscina: som grande, com alça.",
+    "2UbrVFa": "Para registrar o que acontece na frente e atrás do carro.",
+    "1CJZpoH": "Para trocar pneu na garagem com mais firmeza que o macaco do carro.",
+    "1prjxKE": "Para quem está montando a caixa de ferramentas do zero.",
+    "31NxnbM": "Para alinhar quadro, prateleira e azulejo sem errar o prumo.",
+    "2GJ81RE": "Para furar concreto e quebrar reboco na reforma.",
+    "2XFq56p": "Para lavar o carro, a calçada e o quintal em casa.",
+    "1oAh8DB": "Para renovar as panelas do dia a dia de uma vez.",
+    "2orRQUj": "Para fazer pão em casa: põe os ingredientes e a máquina cuida do resto.",
+    "2wesnnh": "Para ter água filtrada e gelada sem galão.",
+    "1wKNYX1": "Para a casa ficar varrida enquanto a família descansa.",
+    "2GvvMze": "Para caminhar em casa e guardar o aparelho depois.",
+    "1hEudeT": "Para pedalar forte em casa, com chuva ou com sol.",
+    "2nmP3FC": "Para refrescar as crianças no quintal durante as férias.",
+    "2AUhJLu": "Para deixar o quintal e o carro limpos antes das visitas.",
+    "2bwrwEt": "Para a criançada brincar de drift no quintal.",
+    "1EecBV9": "Para estudar, desenhar e ver série numa tela maior que a do celular.",
+    "1dMnXoH": "Para o primeiro tablet da casa: vídeo, leitura e aula.",
+    "2LRrExA": "Para quem precisa trocar de celular e quer bastante espaço.",
+    "1KHbNSb": "Para imprimir trabalho de escola e documento gastando pouca tinta.",
+}
+
+FIO_ONDA = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='120'%3E%3Cpath "
+            "d='M10 0C20 20 0 40 10 60S20 100 10 120' fill='none' stroke='%23ff7d3f' stroke-width='3' "
+            "stroke-linecap='round'/%3E%3C/svg%3E\")")
+
+BASE = """
+@font-face{font-family:"Bricolage";src:url(f/bricolage-grotesque-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Bricolage";src:url(f/bricolage-grotesque-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Atkinson";src:url(f/atkinson-hyperlegible-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Atkinson";src:url(f/atkinson-hyperlegible-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--noite:#0d1326;--noite2:#1d2748;--creme:#F3EEE3;--fio1:#ff6a3d;--fio2:#ffb347;
+--titulo:"Bricolage","Arial Narrow",Arial,sans-serif;--texto:"Atkinson",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--texto);font-size:1.0625rem;line-height:1.5;background:var(--fundo);color:var(--tinta);overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--foco);outline-offset:3px;border-radius:4px}
+.pular{position:absolute;left:12px;top:-80px;z-index:20;padding:12px 16px;background:#ffb347;color:#0d1326;font-weight:700;border-radius:8px}
+.pular:focus{top:8px}
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,179,71,.25)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.publi{margin:0;padding:9px 16px;font-size:.8125rem;line-height:1.4;text-align:center;background:var(--faixa);color:var(--faixa-tinta)}
+.publi strong{color:var(--faixa-forte)}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--largura);margin:0 auto;padding:14px max(20px,env(safe-area-inset-right)) 14px max(20px,env(safe-area-inset-left))}
+.marca{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-family:var(--titulo);font-weight:800;font-size:1.15rem;letter-spacing:-.02em;text-decoration:none}
+.marca svg{flex:none}
+.topo nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;font-size:.95rem;text-underline-offset:4px}
+main{max-width:var(--largura);margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 56px max(20px,env(safe-area-inset-left))}
+.abre{padding:6px 0 22px}
+.abre h1{margin:0;font-family:var(--titulo);font-weight:800;font-size:clamp(2rem,8.8vw,4.5rem);line-height:1;letter-spacing:-.03em;text-wrap:balance}
+.abre .lead{margin:12px 0 0;max-width:36em;font-size:1.06rem;line-height:1.4;color:var(--tinta2);text-wrap:pretty}
+.abre .conta{display:none;margin:12px 0 0;font-size:.95rem;color:var(--tinta3)}
+@media (min-width:700px){.abre{padding:18px 0 30px}.abre .lead{margin-top:18px;font-size:1.15rem}.abre .conta{display:block}}
+.fio-h{display:block;width:min(100%,340px);height:22px;margin:12px 0 0;overflow:visible}
+.fio-h path{fill:none;stroke:url(#gfio);stroke-width:4;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:0}
+.fio-h circle{fill:var(--fundo-no);stroke:var(--fio2);stroke-width:4}
+.lista{list-style:none;margin:0;padding:0}
+.item h2{margin:0;font-family:var(--titulo);font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+.item .para{margin:8px 0 0;color:var(--tinta2);text-wrap:pretty}
+.item .vend{margin:8px 0 0;font-size:.95rem;font-weight:700;color:var(--tinta3)}
+.foto{display:block;background:#fff;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:contain}
+.neutro{margin:10px 0 0;font-size:.95rem;color:var(--tinta2)}
+.oferta{margin:12px 0 0}.oferta p{margin:0}
+.oferta .preco{font-family:var(--titulo);font-weight:800;font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.oferta .antes{font-size:.9rem;color:var(--tinta3)}.oferta .off{margin-left:8px;font-weight:700;color:var(--tinta)}
+.oferta .frete{font-size:.9rem;font-weight:700}.oferta .quando{font-size:.8rem;color:var(--tinta3)}
+.oferta+.neutro{display:none}
+.botao{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;margin:14px 0 0;padding:10px 18px;font-weight:700;font-size:1.05rem;line-height:1.2;text-align:center;text-decoration:none;background:var(--cta);color:var(--cta-tinta);border-radius:12px;transition:transform .12s ease}
+.botao:hover{filter:brightness(1.08)}
+.botao:active{transform:translateY(1px)}
+.outros{margin:56px 0 0;padding:28px 0 0;border-top:1px solid var(--linha)}
+.outros h2{margin:0 0 14px;font-family:var(--titulo);font-weight:800;font-size:1.5rem;letter-spacing:-.02em}
+.outros ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.outros a{display:inline-flex;align-items:center;min-height:48px;padding:8px 16px;border:1.5px solid var(--linha-forte);border-radius:999px;text-decoration:none;font-size:.98rem}
+.outros a:hover{background:var(--tinta);color:var(--fundo)}
+.rodape{margin:40px 0 0;font-size:.85rem;line-height:1.5;color:var(--tinta3);max-width:60em}
+.guias{list-style:none;margin:0;padding:0}
+.guias a{text-decoration:none}
+.guias h2{margin:0;font-family:var(--titulo);font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+.guias .desc{margin:8px 0 0;color:var(--tinta2);font-size:.98rem}
+.guias .qtd{margin:10px 0 0;font-size:.9rem;font-weight:700;color:var(--tinta3)}
+.tira{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tira img{aspect-ratio:1;object-fit:contain;background:#fff;width:100%;height:auto}
+@keyframes puxa-h{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes entra{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes cresce{from{opacity:.2;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes surge{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+.fio-h path{animation:puxa-h .9s cubic-bezier(.2,.7,.2,1) .15s both}
+.fio-h circle{transform-box:fill-box;transform-origin:center;animation:surge .3s ease-out .95s both}
+}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.item:not(:first-child) .corpo,.guias li:nth-child(n+3) a{animation:entra linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+.item:not(:first-child) .foto img{animation:cresce linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+"""
+
+TEMAS = {
+    # ── D1 · Fio noturno: a capa do canal virada página. Noite azul, foto do anúncio como janela acesa, e o fio
+    #    laranja desce pela margem amarrando um presente no outro (ele se desenrola com a rolagem).
+    "d1": """
+:root{color-scheme:dark;--largura:1000px;--fundo:#0d1326;--fundo-no:#0d1326;--tinta:#F3EEE3;--tinta2:#d5d2cf;--tinta3:#aeb2c2;--linha:#2a3457;--linha-forte:#5b668c;
+--faixa:#070b17;--faixa-tinta:#d5d2cf;--faixa-forte:#ffb347;--foco:#ffb347;--cta:linear-gradient(100deg,#ff6a3d,#ffb347);--cta-tinta:#0d1326}
+body{background:radial-gradient(120% 60% at 50% 0,#1d2748 0,#0d1326 70%) no-repeat #0d1326;background-size:100% 1100px}
+.lista{position:relative;padding:8px 0 0 34px}
+.lista::before{content:"";position:absolute;left:2px;top:0;bottom:0;width:20px;background:__ONDA__ repeat-y}
+.item{position:relative;padding:0 0 52px}
+.item:last-child{padding-bottom:8px}
+.item::before{content:"";position:absolute;left:-30px;top:26px;width:16px;height:16px;border-radius:50%;background:#0d1326;border:3.5px solid #ffb347}
+.foto{aspect-ratio:16/11;border-radius:20px;padding:12px;box-shadow:0 18px 50px -18px rgba(0,0,0,.8)}
+.item .corpo{padding:18px 2px 0}
+.item h2{font-size:1.5rem;line-height:1.12}
+@media (min-width:860px){
+.lista{padding-left:64px}.lista::before{left:14px}.item::before{left:-48px;top:50%;margin-top:-8px}
+.item{display:grid;grid-template-columns:400px 1fr;gap:44px;align-items:center;padding-bottom:64px}
+.item .corpo{padding:0}.item h2{font-size:2rem}.botao{display:inline-flex;min-width:320px}
+}
+.guias{display:grid;gap:18px}
+.guias a{display:grid;grid-template-columns:1fr;gap:16px;padding:16px;border-radius:20px;background:#141c38;border:1px solid #2a3457}
+.guias a:hover{border-color:#ffb347}
+.guias .tira{border-radius:12px;overflow:hidden}
+.guias h2{font-size:1.5rem}
+@media (min-width:760px){.guias{grid-template-columns:1fr 1fr}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.lista::before{animation:desenrola linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+@keyframes desenrola{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 12% 0)}}
+}}
+""".replace("__ONDA__", FIO_ONDA),
+    # ── D2 · Etiqueta de presente: cada produto é uma etiqueta de papel pendurada no fio (o varal). Claro, quente,
+    #    cara de embrulho feito em casa; o laranja fica só no fio.
+    "d2": """
+:root{color-scheme:light;--largura:1120px;--fundo:#F3EEE3;--fundo-no:#F3EEE3;--tinta:#0d1326;--tinta2:#333a52;--tinta3:#565c70;--linha:#d8cfbc;--linha-forte:#0d1326;
+--faixa:#0d1326;--faixa-tinta:#e9e4da;--faixa-forte:#ffb347;--foco:#0d1326;--cta:#0d1326;--cta-tinta:#F3EEE3}
+.lista{display:grid;grid-template-columns:1fr;gap:66px 28px;padding:40px 0 0}
+.item{position:relative;display:flex;filter:drop-shadow(0 14px 18px rgba(60,44,20,.16))}
+.item::before{content:"";position:absolute;z-index:2;left:50%;top:-40px;width:3px;height:58px;margin-left:-1.5px;background:linear-gradient(#ff6a3d,#ffb347);border-radius:2px}
+.item::after{content:"";position:absolute;left:-14px;right:-14px;top:-42px;height:3px;background:linear-gradient(90deg,#ff6a3d,#ffb347)}
+.etq{position:relative;display:flex;flex-direction:column;width:100%;padding:44px 18px 18px;background:#fffdf8;clip-path:polygon(34px 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%,0 34px)}
+.etq::before{content:"";position:absolute;left:50%;top:10px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#F3EEE3;box-shadow:inset 0 0 0 2px #cbbfa6}
+.foto{aspect-ratio:1;padding:6px}
+.item .corpo{display:flex;flex-direction:column;flex:1;padding:14px 2px 0}
+.item h2{font-size:1.4rem;line-height:1.14}
+.item .botao{margin-top:auto;border-radius:10px}
+.item .neutro,.item .oferta{margin-bottom:14px}
+@media (min-width:700px){.lista{grid-template-columns:1fr 1fr}}
+@media (min-width:1040px){.lista{grid-template-columns:repeat(3,1fr)}}
+.guias{display:grid;gap:66px 28px;padding:40px 0 0}
+.guias li{position:relative;display:flex;filter:drop-shadow(0 14px 18px rgba(60,44,20,.16))}
+.guias li::before{content:"";position:absolute;z-index:2;left:50%;top:-40px;width:3px;height:58px;margin-left:-1.5px;background:linear-gradient(#ff6a3d,#ffb347);border-radius:2px}
+.guias li::after{content:"";position:absolute;left:-14px;right:-14px;top:-42px;height:3px;background:linear-gradient(90deg,#ff6a3d,#ffb347)}
+.guias a{position:relative;display:block;width:100%;padding:44px 18px 22px;background:#fffdf8;clip-path:polygon(34px 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%,0 34px)}
+.guias a::before{content:"";position:absolute;left:50%;top:10px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#F3EEE3;box-shadow:inset 0 0 0 2px #cbbfa6}
+.guias h2{margin-top:16px;font-size:1.55rem}
+@media (min-width:700px){.guias{grid-template-columns:1fr 1fr}}
+@media (min-width:1040px){.guias{grid-template-columns:repeat(3,1fr)}}
+@keyframes balanca{0%{transform:rotate(2.4deg)}45%{transform:rotate(-1.2deg)}75%{transform:rotate(.5deg)}100%{transform:none}}
+@media (prefers-reduced-motion:no-preference){
+.lista .item,.guias li{transform-origin:50% -40px;animation:balanca 1.5s ease-in-out both}
+.lista .item:nth-child(2n),.guias li:nth-child(2n){animation-delay:.12s;animation-direction:normal}
+.lista .item:nth-child(3n),.guias li:nth-child(3n){animation-delay:.22s}
+}
+""",
+    # ── D3 · Catálogo: vitrine de loja, densa, para quem quer comparar rápido. Trilho de guias fixo no topo,
+    #    primeiro item em destaque, grade de 2 colunas já no celular, botão laranja em todo cartão.
+    "d3": """
+:root{color-scheme:light;--largura:1160px;--fundo:#FAF7F0;--fundo-no:#0d1326;--tinta:#0d1326;--tinta2:#333a52;--tinta3:#565c70;--linha:#e2d9c6;--linha-forte:#0d1326;
+--faixa:#070b17;--faixa-tinta:#d5d2cf;--faixa-forte:#ffb347;--foco:#0d1326;--cta:linear-gradient(100deg,#ff6a3d,#ffb347);--cta-tinta:#0d1326}
+.capa{background:radial-gradient(120% 140% at 20% 0,#1d2748 0,#0d1326 70%);color:#F3EEE3;--tinta2:#d5d2cf;--tinta3:#aeb2c2;--foco:#ffb347}
+.capa .abre{max-width:var(--largura);margin:0 auto;padding:10px 20px 34px}
+.capa .abre h1{font-size:clamp(2rem,8.4vw,3.6rem)}
+html{scroll-padding-top:76px}
+.trilho{position:sticky;top:0;z-index:5;background:#FAF7F0;border-bottom:1px solid var(--linha)}
+.trilho ul{list-style:none;display:flex;gap:8px;max-width:var(--largura);margin:0 auto;padding:8px 20px;overflow-x:auto;scrollbar-width:none}
+.trilho ul::-webkit-scrollbar{display:none}
+.trilho a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid #b9ae95;border-radius:999px;white-space:nowrap;text-decoration:none;font-size:.92rem;background:#fff}
+.trilho a[aria-current]{background:#0d1326;border-color:#0d1326;color:#F3EEE3;font-weight:700}
+main{padding-top:22px}
+.lista{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:flex;flex-direction:column;background:#fff;border:1px solid var(--linha);border-radius:10px;overflow:hidden}
+.foto{aspect-ratio:1;padding:8px}
+.item .corpo{display:flex;flex-direction:column;flex:1;padding:10px 12px 12px;border-top:1px solid var(--linha)}
+.item h2{font-family:var(--texto);font-weight:700;font-size:1rem;line-height:1.25;letter-spacing:0}
+.item .para{font-size:.9rem;line-height:1.35}
+.item .vend{font-size:.82rem}
+.item .neutro{font-size:.85rem;margin:8px 0 10px}
+.item .oferta{margin:8px 0 10px}.item .oferta .preco{font-size:1.45rem}
+.item .botao{margin-top:auto;min-height:48px;padding:8px 10px;font-size:.98rem;border-radius:8px}
+.item:first-child{grid-column:1/-1}
+.item:first-child .foto{aspect-ratio:16/10}
+.item:first-child h2{font-family:var(--titulo);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;line-height:1.1}
+.item:first-child .para{font-size:1rem}
+@media (min-width:700px){
+.lista{grid-template-columns:repeat(3,1fr);gap:16px}
+.item:first-child{flex-direction:row}.item:first-child .foto{flex:0 0 46%;aspect-ratio:4/3}
+.item:first-child .corpo{border-top:0;border-left:1px solid var(--linha);padding:26px;justify-content:center}
+.item:first-child h2{font-size:2.1rem}.item:first-child .botao{margin-top:18px;align-self:flex-start;min-width:300px;min-height:54px}
+}
+@media (min-width:1040px){.lista{grid-template-columns:repeat(4,1fr)}}
+.guias{display:grid;grid-template-columns:1fr;gap:12px}
+.guias a{display:block;background:#fff;border:1px solid var(--linha);border-radius:10px;overflow:hidden}
+.guias a:hover{border-color:#0d1326}
+.guias .txt{padding:14px 14px 16px}
+.guias h2{font-size:1.3rem}
+.guias .tira{border-bottom:1px solid var(--linha);gap:1px;background:var(--linha)}
+@media (min-width:640px){.guias{grid-template-columns:1fr 1fr;gap:16px}}
+@media (min-width:1040px){.guias{grid-template-columns:repeat(3,1fr)}}
+""",
+}
+
+GRAD = ('<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><linearGradient id="gfio" '
+        'x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ffb347"/>'
+        '</linearGradient></defs></svg>')
+NO = ('<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true" focusable="false"><path d="M1 13C7 4 12 20 19 11" '
+      'fill="none" stroke="url(#gfio)" stroke-width="3.5" stroke-linecap="round"/><circle cx="23.5" cy="10" r="4.2" '
+      'fill="none" stroke="#ffb347" stroke-width="3.5"/></svg>')
+FIO_H = ('<svg class="fio-h" viewBox="0 0 340 22" aria-hidden="true" focusable="false"><path d="M2 14C60 2 96 22 158 11S262 4 318 12"/>'
+         '<circle cx="328" cy="12" r="6"/></svg>')
+SIZES = {"d1": "(min-width:860px) 400px, 86vw", "d2": "(min-width:1040px) 330px, (min-width:700px) 44vw, 88vw",
+         "d3": "(min-width:1040px) 270px, (min-width:700px) 31vw, 46vw"}
+SIZES_1 = {"d3": "(min-width:700px) 500px, 92vw"}        # o destaque do catálogo é maior que os outros cartões
+
+
+def _t_img(p, d, primeiro, e=html.escape) -> str:
+    grande = p["foto"]
+    try:
+        srcset = f' srcset="{e(g.foto_320(grande))} 320w, {e(grande)} 500w" sizes="{(SIZES_1.get(d) if primeiro else None) or SIZES[d]}"'
+    except ValueError:
+        srcset = ""
+    carga = 'fetchpriority="high"' if primeiro else 'loading="lazy"'
+    return f'<img src="{e(grande)}"{srcset} width="500" height="500" {carga} decoding="async" alt="{e(p["titulo"])}">'
+
+
+def _t_preco(cod, est) -> str:
+    return g._t_preco(cod, est) if (est.get("precos") or {}).get(cod) else '<p class="neutro">Preço e frete de hoje no Mercado Livre</p>'
+
+
+def _t_item(p, d, n, est, e=html.escape) -> str:
+    cod = p["link"].rsplit("/", 1)[-1]
+    v = (est.get("vendidos") or {}).get(cod)
+    vend = f'<p class="vend">{g.vendidos_txt(v)} no Mercado Livre</p>' if v else ""
+    rotulo = ('Ver preço<span class="sr"> no Mercado Livre</span>' if d == "d3" and n else "Ver preço no Mercado Livre")
+    miolo = (f'<a class="foto" href="{e(p["link"])}" data-cod="{e(cod)}" rel="{g.REL}" tabindex="-1" aria-hidden="true">'
+             f'{_t_img(p, d, n == 0)}</a><div class="corpo"><h2>{e(p["titulo"])}</h2><p class="para">{e(PARA[cod])}</p>{vend}'
+             f'{_t_preco(cod, est)}<a class="botao" href="{e(p["link"])}" data-cod="{e(cod)}" rel="{g.REL}">{rotulo}</a></div>')
+    if d == "d2":
+        miolo = f'<div class="etq">{miolo}</div>'
+    return f'<li class="item">{miolo}</li>'
+
+
+def _t_topo(d, e=html.escape) -> str:
+    return (f'<header class="topo"><a class="marca" href="../" translate="no">{NO}Puxando o Fio</a>'
+            f'<nav aria-label="Guias de Natal"><a href="./">Todos os guias</a></nav></header>')
+
+
+def _t_trilho(slug) -> str:
     e = html.escape
+    lis = "".join(f'<li><a href="{s}.html"{" aria-current=" + chr(34) + "page" + chr(34) if s == slug else ""}>'
+                  f'{e(t.replace("Presentes de Natal ", "").replace(" no Natal", "").replace(" no Mercado Livre", "").strip().capitalize())}</a></li>'
+                  for s, t, *_ in GUIAS)
+    return f'<nav class="trilho" aria-label="Trocar de guia"><ul>{lis}</ul></nav>'
+
+
+def _t_pagina(d, titulo, desc, canon, jsonld, pag, abre_html, corpo, slug=None, e=html.escape) -> str:
+    cor = "#0d1326" if d != "d2" else "#F3EEE3"
+    cabeca = f'{_t_topo(d)}<section class="abre">{abre_html}{FIO_H}</section>'
+    if d == "d3":
+        topo_html = f'<div class="capa">{cabeca}</div>{_t_trilho(slug) if slug else ""}<main id="conteudo">'
+    else:
+        topo_html = cabeca.replace('<section class="abre">', '<main id="conteudo"><section class="abre">', 1)
+    return f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="{g.REFERRER}">
+<meta name="theme-color" content="{cor}">
+<title>{e(titulo)} · Puxando o Fio</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{e(canon)}">
+<meta property="og:title" content="{e(titulo)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:type" content="article">
+<link rel="preload" href="f/bricolage-grotesque-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="f/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://http2.mlstatic.com">
+<script type="application/ld+json">{jsonld}</script>
+<style>{BASE}{TEMAS[d]}</style>
+</head>
+<body>
+{GRAD}
+<a class="pular" href="#conteudo">Pular para os presentes</a>
+<p class="publi">{ROTULO}</p>
+{topo_html}
+{corpo}
+  <footer class="rodape"><p>Fotos dos anúncios no Mercado Livre. O canal não testou cada item: a lista junta produtos que já apareceram
+  nos vídeos e na vitrine do Puxando o Fio. Sem cookies e sem dado pessoal: a página só soma visitas e cliques num
+  contador público (Abacus).</p></footer>
+</main>
+<script>{g.js_contador(g.NS, pag)}</script>
+</body>
+</html>
+"""
+
+
+def _t_outros(slug, e=html.escape) -> str:
+    lis = "".join(f'<li><a href="{s}.html">{e(t)}</a></li>' for s, t, *_ in GUIAS if s != slug)
+    return f'<nav class="outros" aria-label="Outros guias"><h2>Outros guias de Natal</h2><ul>{lis}</ul></nav>'
+
+
+def escrever() -> dict:
+    prod, est, e = produtos(), g.ler_estado(), html.escape
+    PASTA.mkdir(exist_ok=True)
+    (PASTA / "f").mkdir(exist_ok=True)
+    for f in FONTES.glob("*.woff2"):
+        shutil.copyfile(f, PASTA / "f" / f.name)
+    d = TEMA
+    falta = [c for *_x, cods in GUIAS for c in cods if c in prod and c not in PARA]
+    if falta:
+        raise SystemExit(f"sem linha «para quem»: {sorted(set(falta))}")
     faltou, pins = [], []
     for slug, titulo, desc, abre, cods in GUIAS:
         itens = [prod[c] for c in cods if c in prod]
@@ -146,32 +488,39 @@ def escrever() -> dict:
         ld = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": titulo,
                          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["titulo"],
                                               "url": p["link"]} for i, p in enumerate(itens)]}, ensure_ascii=False)
-        corpo = (f'  <header><h1>{e(titulo)}</h1><p><a href="./">Todos os guias de Natal</a> · '
-                 f'<a href="../">Vitrine do Puxando o Fio</a></p></header>\n'
-                 f'  <p class="aviso">{ROTULO}</p>\n  <p>{e(abre)}</p>\n'
-                 f'  <ul class="grade">{"".join(_cartao(p) for p in itens)}</ul>\n{_outros(slug)}')
-        (PASTA / f"{slug}.html").write_text(_pagina(titulo, desc, corpo, canon, ld, "natal-" + slug),
+        abre_html = (f'<h1>{e(titulo)}</h1><p class="lead">{e(abre)}</p>'
+                     f'<p class="conta">{len(itens)} presentes, com a foto do anúncio e link direto</p>')
+        corpo = (f'<ul class="lista">{"".join(_t_item(p, d, n, est) for n, p in enumerate(itens))}</ul>\n{_t_outros(slug)}')
+        (PASTA / f"{slug}.html").write_text(_t_pagina(d, titulo, desc, canon, ld, "natal-" + slug, abre_html, corpo, slug),
                                             encoding="utf-8", newline="\n")
         for p in itens:
             pins.append({"Title": f"{titulo}: {p['titulo']}"[:100], "Media URL": p["foto"],
                          "Pinterest board": "Presentes de Natal", "Thumbnail": "",
                          "Description": (f"{abre} #publi · link de afiliado do Mercado Livre. {g.AVISO_IA}")[:500],
                          "Link": canon, "Publish date": "", "Keywords": "presente de natal, achadinhos, mercado livre"})
-    lis = "".join(f'<li><a href="{s}.html">{e(t)}</a> — {e(d)}</li>' for s, t, d, *_ in GUIAS)
+    cartoes = []
+    for n, (slug, titulo, desc, _abre, cods) in enumerate(GUIAS):
+        itens = [prod[c] for c in cods if c in prod]
+        carga = 'fetchpriority="high"' if n == 0 else 'loading="lazy"'
+        tira = "".join(f'<img src="{e(g.foto_320(p["foto"]))}" width="320" height="320" {carga} decoding="async" alt="">'
+                       for p in itens[:3])
+        txt = f'<h2>{e(titulo)}</h2><p class="desc">{e(desc)}</p><p class="qtd">{len(itens)} presentes</p>'
+        cartoes.append(f'<li><a href="{slug}.html"><div class="tira">{tira}</div>{txt}</a></li>')
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Guias de presentes de Natal"},
                     ensure_ascii=False)
-    corpo = (f'  <header><h1>Guias de presentes de Natal</h1><p><a href="../">Vitrine do Puxando o Fio</a></p></header>\n'
-             f'  <p class="aviso">{ROTULO}</p>\n  <nav aria-label="Guias"><ul>{lis}</ul></nav>')
-    (PASTA / "index.html").write_text(_pagina("Guias de presentes de Natal 2026", "10 guias de presentes de Natal com "
-                                              "links do Mercado Livre: para ele, para ela, gamer, carro, ferramentas, "
-                                              "cozinha, fitness, verão e tecnologia.", corpo, f"{g.SITE}natal/", ld,
-                                              "natal-index"), encoding="utf-8", newline="\n")
+    abre_html = ('<h1>Guias de presentes de Natal</h1><p class="lead">Dez listas curtas, separadas por quem vai ganhar. '
+                 'Cada presente tem a foto do anúncio e o link direto para o Mercado Livre.</p>')
+    corpo = f'<ul class="guias">{"".join(cartoes)}</ul>'
+    (PASTA / "index.html").write_text(
+        _t_pagina(d, "Guias de presentes de Natal 2026", "10 guias de presentes de Natal com links do Mercado Livre: "
+                  "para ele, para ela, gamer, carro, ferramentas, cozinha, fitness, verão e tecnologia.",
+                  f"{g.SITE}natal/", ld, "natal-index", abre_html, corpo), encoding="utf-8", newline="\n")
     PINS.parent.mkdir(parents=True, exist_ok=True)
     with PINS.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(pins[0]))
         w.writeheader()
         w.writerows(pins)
-    return {"guias": len(GUIAS), "pins": len(pins), "faltou": faltou, "sitemap_urls": g.escrever_sitemap()}
+    return {"guias": len(GUIAS), "pins": len(pins), "faltou": faltou, "tema": d, "sitemap_urls": g.escrever_sitemap()}
 
 
 def conferir() -> int:
