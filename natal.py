@@ -16,10 +16,12 @@ import sys
 from pathlib import Path
 
 import _gerar as g
+import shopee as sp
 
 AQUI = Path(__file__).resolve().parent
 PASTA = AQUI / "natal"
 PINS = AQUI.parents[2] / "saida" / "canal" / "afiliado_01dez" / "pins_natal.csv"
+PINS_SP = PINS.with_name("pins_shopee.csv")
 
 # slug, título (h1/SEO), descrição (meta), parágrafo de abertura, códigos meli.la (só status OK)
 GUIAS = [
@@ -120,7 +122,7 @@ def _pagina(titulo, desc, corpo, canon, jsonld, pag, e=html.escape) -> str:
 <body>
 <main class="guia">
 {corpo}
-  <footer><p>Fotos dos anúncios no Mercado Livre. O canal não testou cada item: a lista junta produtos que já apareceram
+  <footer><p>Fotos dos anúncios no Mercado Livre e na Shopee. O canal não testou cada item: a lista junta produtos que já apareceram
   nos vídeos e na vitrine do Puxando o Fio. Sem cookies e sem dado pessoal: a página só soma visitas e cliques num
   contador público (Abacus).</p></footer>
 </main>
@@ -273,6 +275,8 @@ body{background:radial-gradient(120% 60% at 50% 0,#1d2748 0,#0d1326 70%) no-repe
 .foto{aspect-ratio:16/11;border-radius:20px;padding:12px;box-shadow:0 18px 50px -18px rgba(0,0,0,.8)}
 .item .corpo{padding:18px 2px 0}
 .item h2{font-size:1.5rem;line-height:1.12}
+.loja{margin:40px 0 6px;font-size:1.6rem}.loja-sub{margin:0 0 22px;color:var(--tinta3);max-width:60ch}
+@media (min-width:860px){.item.sem-foto{grid-template-columns:1fr}}
 @media (min-width:860px){
 .lista{padding-left:64px}.lista::before{left:14px}.item::before{left:-48px;top:50%;margin-top:-8px}
 .item{display:grid;grid-template-columns:400px 1fr;gap:44px;align-items:center;padding-bottom:64px}
@@ -455,7 +459,7 @@ def _t_pagina(d, titulo, desc, canon, jsonld, pag, abre_html, corpo, slug=None, 
 <p class="publi">{ROTULO}</p>
 {topo_html}
 {corpo}
-  <footer class="rodape"><p>Fotos dos anúncios no Mercado Livre. O canal não testou cada item: a lista junta produtos que já apareceram
+  <footer class="rodape"><p>Fotos dos anúncios no Mercado Livre e na Shopee. O canal não testou cada item: a lista junta produtos que já apareceram
   nos vídeos e na vitrine do Puxando o Fio. Sem cookies e sem dado pessoal: a página só soma visitas e cliques num
   contador público (Abacus).</p></footer>
 </main>
@@ -463,6 +467,25 @@ def _t_pagina(d, titulo, desc, canon, jsonld, pag, abre_html, corpo, slug=None, 
 </body>
 </html>
 """
+
+
+def _sp_item(p, e=html.escape) -> str:
+    """Mesmo .item do d1; a foto (se o portal deu) e o botão levam ao link de afiliado da Shopee."""
+    a = f'href="{e(p["link"])}" data-cod="{e(p["id"])}" rel="{g.REL}"'
+    foto = (f'<a class="foto" {a} tabindex="-1" aria-hidden="true"><img src="{e(p["foto"])}" width="500" height="500" '
+            f'loading="lazy" decoding="async" alt="{e(p["titulo"])}"></a>' if p.get("foto") else "")
+    return (f'<li class="item{"" if foto else " sem-foto"}">{foto}<div class="corpo"><h2>{e(p["titulo"])}</h2>'
+            f'<p class="para">{e(p["para"])}</p><p class="neutro">Preço e frete de hoje na Shopee</p>'
+            f'<a class="botao" {a}>Ver preço na Shopee</a></div></li>')
+
+
+def _sp_secao(slug, e=html.escape) -> str:
+    itens = sp.do_guia(slug)
+    if not itens:
+        return ""
+    return (f'<section aria-labelledby="sp-{slug}"><h2 class="loja" id="sp-{slug}">Também na Shopee</h2>'
+            f'<p class="loja-sub"><strong>#publi</strong> · {e(sp.DECLARACAO)}</p>'
+            f'<ul class="lista">{"".join(_sp_item(p) for p in itens)}</ul></section>\n')
 
 
 def _t_outros(slug, e=html.escape) -> str:
@@ -487,10 +510,12 @@ def escrever() -> dict:
         canon = f"{g.SITE}natal/{slug}.html"
         ld = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": titulo,
                          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["titulo"],
-                                              "url": p["link"]} for i, p in enumerate(itens)]}, ensure_ascii=False)
+                                              "url": p["link"]} for i, p in enumerate(itens + sp.do_guia(slug))]},
+                        ensure_ascii=False)
         abre_html = (f'<h1>{e(titulo)}</h1><p class="lead">{e(abre)}</p>'
                      f'<p class="conta">{len(itens)} presentes, com a foto do anúncio e link direto</p>')
-        corpo = (f'<ul class="lista">{"".join(_t_item(p, d, n, est) for n, p in enumerate(itens))}</ul>\n{_t_outros(slug)}')
+        corpo = (f'<ul class="lista">{"".join(_t_item(p, d, n, est) for n, p in enumerate(itens))}</ul>\n'
+                 f'{_sp_secao(slug)}{_t_outros(slug)}')
         (PASTA / f"{slug}.html").write_text(_t_pagina(d, titulo, desc, canon, ld, "natal-" + slug, abre_html, corpo, slug),
                                             encoding="utf-8", newline="\n")
         for p in itens:
@@ -515,12 +540,27 @@ def escrever() -> dict:
         _t_pagina(d, "Guias de presentes de Natal 2026", "10 guias de presentes de Natal com links do Mercado Livre: "
                   "para ele, para ela, gamer, carro, ferramentas, cozinha, fitness, verão e tecnologia.",
                   f"{g.SITE}natal/", ld, "natal-index", abre_html, corpo), encoding="utf-8", newline="\n")
+    pins_sp = []
+    for p in sp.itens():
+        if not p.get("foto"):
+            continue
+        canon = f"{g.SITE}natal/{p['guias'][0]}.html"
+        pins_sp.append({"Title": f"Presente de Natal na Shopee: {p['titulo']}"[:100], "Media URL": p["foto"],
+                        "Pinterest board": "Presentes de Natal", "Thumbnail": "",
+                        "Description": (f"{p['para']} #publi · link de afiliado da Shopee. {sp.DECLARACAO}")[:500],
+                        "Link": canon, "Publish date": "", "Keywords": "presente de natal, achadinhos, shopee"})
     PINS.parent.mkdir(parents=True, exist_ok=True)
+    if pins_sp:
+        with PINS_SP.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(pins_sp[0]))
+            w.writeheader()
+            w.writerows(pins_sp)
     with PINS.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(pins[0]))
         w.writeheader()
         w.writerows(pins)
-    return {"guias": len(GUIAS), "pins": len(pins), "faltou": faltou, "tema": d, "sitemap_urls": g.escrever_sitemap()}
+    return {"guias": len(GUIAS), "pins": len(pins), "pins_shopee": len(pins_sp),
+            "shopee_por_guia": {s: len(sp.do_guia(s)) for s, *_ in GUIAS}, "faltou": faltou, "tema": d, "sitemap_urls": g.escrever_sitemap()}
 
 
 def conferir() -> int:
@@ -534,6 +574,10 @@ def conferir() -> int:
         t = f.read_text(encoding="utf-8")
         if "#publi" not in t or t.count("https://meli.la/") < 8 or "noindex" in t:
             erros.append(f"{slug}: sem #publi, < 4 produtos ou noindex")
+        n_sp = len(sp.do_guia(slug))
+        if n_sp and (t.count("https://s.shopee.com.br/") < 2 * n_sp or "Também na Shopee" not in t
+                     or "Sou afiliado da Shopee" not in t):
+            erros.append(f"{slug}: seção Shopee incompleta ({t.count('https://s.shopee.com.br/')} links, esperado {2 * n_sp})")
         if f"natal/{slug}.html" not in sm:
             erros.append(f"{slug}: fora do sitemap")
     print("\n".join(erros) or f"ok · {len(GUIAS)} guias com #publi, links ML e no sitemap")

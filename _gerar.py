@@ -1059,6 +1059,27 @@ def _bloco_amazon(linhas, e=html.escape) -> str:
             '  </section>\n')
 
 
+def _bloco_shopee(e=html.escape) -> str:
+    """01/12 · achados da Shopee no molde do bloco Amazon (.amz no trilho); dados únicos em shopee.py."""
+    try:
+        import shopee as sp
+    except ImportError:
+        return ""
+    linhas = sp.itens()
+    if not linhas:
+        return ""
+    lis = "".join(
+        f'<li class="amz" data-cod="{e(p["id"])}"><p class="selo-video">{e(p["categoria"].capitalize())}</p>'
+        f'<h3>{e(p["titulo"])}</h3><p class="neutro">Preço e frete na Shopee</p>'
+        f'<a class="botao" href="{e(p["link"])}" data-cod="{e(p["id"])}" rel="{REL}">Ver na Shopee '
+        f'<span>shopee.com.br</span></a></li>' for p in linhas)
+    return ('  <section class="amazon shopee" aria-labelledby="t-shopee">\n'
+            '    <h2 class="titulo" id="t-shopee">Achados na Shopee</h2>\n'
+            f'    <p class="sub"><strong>#publi</strong> · {e(sp.DECLARACAO)}</p>\n'
+            f'    <ul class="trilho" aria-label="Achados na Shopee">{lis}</ul>\n'
+            '  </section>\n')
+
+
 def gerar(itens, ns=NS, rec=None, estado=None):
     """index.html. estado=None lê _estado.json (assim gerar(itens, NS, rec) reproduz a página publicada)."""
     e = html.escape
@@ -1089,7 +1110,7 @@ def gerar(itens, ns=NS, rec=None, estado=None):
     bloco = _bloco_recente(itens, rec, est, videos, fila)
     ofertas = _bloco_natal(itens, est, videos) + _bloco_ofertas(itens, est, videos)
     amz = amazon_itens()
-    amazon = _bloco_amazon(amz)
+    amazon = _bloco_amazon(amz) + _bloco_shopee()
     publi_amz = (f' Na Amazon: {e(AMAZON_DECLARACAO)}' if amz else "")
     rodape_amz = (" Os produtos da Amazon são vendidos na Amazon, com o preço, o frete e as condições do anúncio na hora "
                   "da compra." if amz else "")
@@ -1112,7 +1133,7 @@ def gerar(itens, ns=NS, rec=None, estado=None):
 <style>{CSS}</style>
 </head>
 <body>
-<p class="publi" id="publi"><strong>Publicidade · links de afiliado</strong> do Mercado Livre (#publi). Se você comprar por eles, o canal pode ganhar comissão, e o preço para você é o mesmo.{publi_amz}</p>
+<p class="publi" id="publi"><strong>Publicidade · links de afiliado</strong> do Mercado Livre (#publi). Se você comprar por eles, o canal pode ganhar comissão, e o preço para você é o mesmo. Na Shopee também: os achados da Shopee são links de afiliado (#publi).{publi_amz}</p>
 <main>
   <header>
     <h1>Puxando o Fio</h1>
