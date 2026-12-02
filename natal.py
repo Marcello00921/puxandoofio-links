@@ -523,7 +523,8 @@ def _amigo_item(p, primeiro=False, e=html.escape) -> str:
             f'{carga} decoding="async" alt="{e(p["titulo"])}"></a>' if p.get("foto") else "")
     return (f'<li class="item{"" if foto else " sem-foto"}" id="n{p["n"]}">{foto}<div class="corpo">'
             f'<h2>Achado nº {p["n"]} · {e(p["titulo"])}</h2><p class="para">{e(p["para"])}</p>'
-            f'<p class="neutro">Custava {_reais(p["preco_0112"])} em {sp.LEITURA_PRECO[:5]}; preço e frete de hoje na Shopee</p>'
+            + (f'<p class="neutro">Custava {_reais(p["preco_0112"])} em {sp.LEITURA_PRECO[:5]}; preço e frete de hoje na Shopee</p>'
+               if p.get("preco_0112") else '<p class="neutro">Preço e frete de hoje na Shopee</p>') +
             f'<a class="botao" {a}>Ver o nº {p["n"]} na Shopee</a></div></li>')
 
 
@@ -556,8 +557,113 @@ def escrever_amigo(d=TEMA) -> dict:
     return {"amigo": len(itens), "numeros": [p["n"] for p in itens], "pins_amigo": len(pins)}
 
 
+# 01/12 ~21:40 · páginas de BUSCA (E2E.md método 2; Marcello, 01/12: «Foca em vender pelo ML, Shopee ... Tem que
+# vender !!»). Mesmo molde numerado da AMIGO, para as buscas de pico de dezembro. Número do achado é GLOBAL e estável:
+# Shopee nº 1–10 = shopee.numero(id); ML nº 11+ = ML_NUM (o mesmo produto tem o mesmo nº em toda página, no pin e no
+# carrossel). Página com teto de preço só leva o que tem preço LIDO com data: a Shopee (PRECO_0112, card do portal em
+# 01/12). O ML não entra em página de preço: o preço do ML só se lê pela API com token (vitrine_precos.py, sem token
+# hoje) e raspar a página é proibido (Termos §12); afirmar «até R$ X» sem leitura seria oferta enganosa (CDC 37).
+ML_NUM = {"26h1ykX": 11, "1TGv8Ad": 12, "31yHAFH": 13, "2HaDjRs": 14, "2UbrVFa": 15, "2ce9rap": 16, "1CJZpoH": 17,
+          "31NxnbM": 18, "1UfDpUm": 21, "1Hmbnbt": 22, "1cyXGyb": 23, "2wesnnh": 24, "2orRQUj": 25, "1mH7zn2": 26}
+# slug, título, descrição, abertura, teto (R$ ou None), ids Shopee (None = todos até o teto), códigos ML
+BUSCAS = [
+    ("amigo-secreto-ate-30-reais", "Amigo secreto até R$ 30: achados da Shopee",
+     "Presentes de amigo secreto até R$ 30 na Shopee: fone sem fio, jogo de chaves e kit de cozinha, numerados, com "
+     "foto do anúncio e link direto.",
+     "Presente de amigo secreto com teto baixo: todos custavam até R$ 30 quando a lista foi feita. O preço de hoje é o "
+     "que a Shopee mostrar.", 30.0, None, []),
+    ("amigo-secreto-ate-100-reais", "Amigo secreto até R$ 100: achados da Shopee",
+     "Presentes de amigo secreto até R$ 100 na Shopee: parafusadeira, fone sem fio, garrafa térmica, macaquinho fitness "
+     "e kit de cozinha, numerados, com link direto.",
+     "Para o amigo secreto da firma ou da família com teto de R$ 100: todos custavam até esse valor quando a lista foi "
+     "feita. O preço de hoje é o que a Shopee mostrar.", 100.0, None, []),
+    ("presente-de-natal-para-pai", "Presente de Natal para pai: achados no Mercado Livre e na Shopee",
+     "Ideias de presente de Natal para pai: perfume, parafusadeira, jogo de chaves, rádio e câmera para o carro, "
+     "numerados, com foto do anúncio e link direto.",
+     "Para o pai que mexe no carro, monta tudo em casa ou só quer um perfume novo. Cada achado tem número, foto do "
+     "anúncio e o link da loja.", None, ["sp04", "sp02", "sp10", "sp01"],
+     ["26h1ykX", "1TGv8Ad", "31yHAFH", "2HaDjRs", "2UbrVFa", "2ce9rap", "1CJZpoH", "31NxnbM"]),
+    ("presente-de-natal-para-mae", "Presente de Natal para mãe: achados no Mercado Livre e na Shopee",
+     "Ideias de presente de Natal para mãe: perfume, panelas, aspirador sem fio, purificador de água e kit de cozinha, "
+     "numerados, com foto do anúncio e link direto.",
+     "Para a mãe que cozinha, cuida da casa ou merece um perfume. Cada achado tem número, foto do anúncio e o link da "
+     "loja.", None, ["sp08", "sp03", "sp07", "sp05"],
+     ["1UfDpUm", "1Hmbnbt", "1cyXGyb", "2wesnnh", "2orRQUj", "1mH7zn2"]),
+]
+PINS_BUSCA = PINS.with_name("pins_busca.csv")
+
+
+def busca_itens(b) -> tuple[list, list]:
+    """(Shopee, ML) de uma página de busca, cada item com o nº global em p['n']."""
+    _s, _t, _d, _a, teto, ids, cods = b
+    sps = sp.itens()
+    if ids is None:
+        s_it = sorted((p for p in sps if p.get("preco_0112") and p["preco_0112"] <= teto), key=lambda p: p["n"])
+    else:
+        por = {p["id"]: p for p in sps}
+        s_it = sorted((por[i] for i in ids if i in por), key=lambda p: p["n"])
+    prod = produtos()
+    m_it = [dict(prod[c], n=ML_NUM[c], cod=c, para=PARA[c]) for c in cods if c in prod and c in PARA]
+    return s_it, m_it
+
+
+def _ml_item(p, primeiro=False, e=html.escape) -> str:
+    a = f'href="{e(p["link"])}" data-cod="{e(p["cod"])}" rel="{g.REL}"'
+    carga = 'fetchpriority="high"' if primeiro else 'loading="lazy"'
+    return (f'<li class="item" id="n{p["n"]}"><a class="foto" {a} tabindex="-1" aria-hidden="true">'
+            f'<img src="{e(p["foto"])}" width="500" height="500" {carga} decoding="async" alt="{e(p["titulo"])}"></a>'
+            f'<div class="corpo"><h2>Achado nº {p["n"]} · {e(p["titulo"])}</h2><p class="para">{e(p["para"])}</p>'
+            f'<p class="neutro">Preço e frete de hoje no Mercado Livre</p>'
+            f'<a class="botao" {a}>Ver o nº {p["n"]} no Mercado Livre</a></div></li>')
+
+
+def escrever_buscas(d=TEMA) -> dict:
+    e, pins, feitas = html.escape, [], {}
+    for b in BUSCAS:
+        slug, titulo, desc, abre, teto, _ids, _cods = b
+        s_it, m_it = busca_itens(b)
+        canon = f"{g.SITE}natal/{slug}"
+        todos = s_it + m_it
+        ld = _ld({"@context": "https://schema.org", "@type": "ItemList", "name": titulo,
+                  "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"Achado nº {p['n']}: {p['titulo']}",
+                                       "url": p["link"]} for i, p in enumerate(todos)]})
+        abre_html = (f'<h1>{e(titulo)}</h1><p class="lead">{e(abre)}</p>'
+                     f'<p class="conta">{len(todos)} achados numerados, com a foto do anúncio e link direto</p>')
+        corpo = ""
+        if s_it:
+            corpo += (f'<section aria-labelledby="sp-{slug}"><h2 class="loja" id="sp-{slug}">Na Shopee</h2>'
+                      f'<p class="loja-sub"><strong>#publi</strong> · {e(sp.DECLARACAO)}</p>'
+                      f'<ul class="lista">{"".join(_amigo_item(p, n == 0) for n, p in enumerate(s_it))}</ul></section>\n')
+        if m_it:
+            corpo += (f'<section aria-labelledby="ml-{slug}"><h2 class="loja" id="ml-{slug}">No Mercado Livre</h2>'
+                      f'<p class="loja-sub"><strong>#publi</strong> · Link de afiliado do Mercado Livre: se você comprar, '
+                      f'o canal recebe comissão e o preço para você é o mesmo. Preço, frete e estoque são os do anúncio.</p>'
+                      f'<ul class="lista">{"".join(_ml_item(p, not s_it and n == 0) for n, p in enumerate(m_it))}</ul></section>\n')
+        corpo += _t_outros(slug)
+        (PASTA / f"{slug}.html").write_text(_t_pagina(d, titulo, desc, canon, ld, "natal-" + slug, abre_html, corpo),
+                                            encoding="utf-8", newline="\n")
+        quadro = titulo.split(":")[0]
+        for p in todos:
+            if not p.get("foto"):
+                continue
+            loja = "Shopee" if "s.shopee" in p["link"] else "Mercado Livre"
+            pins.append({"Title": f"{quadro}: achado nº {p['n']}, {p['titulo']}"[:100], "Media URL": p["foto"],
+                         "Pinterest board": quadro, "Thumbnail": "",
+                         "Description": (f"{p['para']} #publi · link de afiliado {'da' if loja == 'Shopee' else 'do'} {loja}. "
+                                         f"{sp.DECLARACAO if loja == 'Shopee' else g.AVISO_IA}")[:500],
+                         "Link": f"{canon}?o=pin#n{p['n']}", "Publish date": "",
+                         "Keywords": f"{quadro.lower()}, presente de natal, {loja.lower()}"})
+        feitas[slug] = {"shopee": [p["n"] for p in s_it], "ml": [p["n"] for p in m_it]}
+    if pins:
+        with PINS_BUSCA.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(pins[0]))
+            w.writeheader()
+            w.writerows(pins)
+    return {"buscas": feitas, "pins_busca": len(pins)}
+
+
 def _t_outros(slug, e=html.escape) -> str:
-    lis = "".join(f'<li><a href="{s}">{e(t)}</a></li>' for s, t, *_ in [AMIGO] + GUIAS if s != slug)
+    lis = "".join(f'<li><a href="{s}">{e(t)}</a></li>' for s, t, *_ in [AMIGO] + BUSCAS + GUIAS if s != slug)
     return f'<nav class="outros" aria-label="Outros guias"><h2>Outros guias de Natal</h2><ul>{lis}</ul></nav>'
 
 
@@ -606,6 +712,12 @@ def escrever() -> dict:
                    for p in am[:3] if p.get("foto"))
     cartoes.insert(0, f'<li><a href="{AMIGO[0]}"><div class="tira">{tira}</div><h2>{e(AMIGO[1])}</h2>'
                       f'<p class="desc">{e(AMIGO[2])}</p><p class="qtd">{len(am)} achados numerados</p></a></li>')
+    for k, b in enumerate(BUSCAS):
+        s_it, m_it = busca_itens(b)
+        tira = "".join(f'<img src="{e(p["foto"])}" width="320" height="320" loading="lazy" decoding="async" alt="">'
+                       for p in (s_it + m_it)[:3] if p.get("foto"))
+        cartoes.insert(1 + k, f'<li><a href="{b[0]}"><div class="tira">{tira}</div><h2>{e(b[1])}</h2>'
+                              f'<p class="desc">{e(b[2])}</p><p class="qtd">{len(s_it) + len(m_it)} achados numerados</p></a></li>')
     corpo = f'<ul class="guias">{"".join(cartoes)}</ul>'
     (PASTA / "index.html").write_text(
         _t_pagina(d, "Guias de presentes de Natal 2026", "10 guias de presentes de Natal com links do Mercado Livre: "
@@ -631,6 +743,7 @@ def escrever() -> dict:
         w.writeheader()
         w.writerows(pins)
     amigo = escrever_amigo(d)
+    amigo.update(escrever_buscas(d))
     return {**amigo, "guias": len(GUIAS), "pins": len(pins), "pins_shopee": len(pins_sp),
             "shopee_por_guia": {s: len(sp.do_guia(s)) for s, *_ in GUIAS}, "faltou": faltou, "tema": d, "sitemap_urls": g.escrever_sitemap()}
 
@@ -668,7 +781,34 @@ def conferir() -> int:
             erros.append(f"{AMIGO[0]}: fora do sitemap")
         if f'href="{AMIGO[0]}"' not in (PASTA / "index.html").read_text(encoding="utf-8"):
             erros.append(f"{AMIGO[0]}: o índice de natal/ não liga a página")
-    print("\n".join(erros) or f"ok · {len(GUIAS)} guias + amigo secreto ({len(am)} achados) com #publi e no sitemap")
+    # 01/12 ~21:40 · páginas de busca: numeradas, #publi + declaração de cada loja, preço só com teto lido, sitemap e índice
+    idx = (PASTA / "index.html").read_text(encoding="utf-8") if (PASTA / "index.html").is_file() else ""
+    for b in BUSCAS:
+        slug, teto = b[0], b[4]
+        s_it, m_it = busca_itens(b)
+        f = PASTA / f"{slug}.html"
+        if not f.is_file():
+            erros.append(f"falta {f.name}")
+            continue
+        t = f.read_text(encoding="utf-8")
+        falta_n = [p["n"] for p in s_it + m_it if f'id="n{p["n"]}"' not in t or f"Achado nº {p['n']} ·" not in t]
+        if ("#publi" not in t or "noindex" in t or len(s_it) + len(m_it) < 3 or falta_n
+                or (s_it and ("Sou afiliado da Shopee" not in t or t.count("https://s.shopee.com.br/") < 2 * len(s_it)))
+                or (m_it and ("Link de afiliado do Mercado Livre" not in t or t.count("https://meli.la/") < 2 * len(m_it)))):
+            erros.append(f"{slug}: #publi/declaração/numeração/links incompletos (faltam nº {falta_n})")
+        if teto and (m_it or any(not p.get("preco_0112") or p["preco_0112"] > teto for p in s_it)):
+            erros.append(f"{slug}: item sem preço lido ou acima de R$ {teto:.0f}")
+        if f"natal/{slug}</loc>" not in sm:
+            erros.append(f"{slug}: fora do sitemap")
+        if f'href="{slug}"' not in idx:
+            erros.append(f"{slug}: o índice de natal/ não liga a página")
+    nums = {}
+    for p in [x for b in BUSCAS for par in busca_itens(b) for x in par]:
+        nums.setdefault(p["n"], set()).add(p["link"])
+    if any(len(v) > 1 for v in nums.values()):
+        erros.append(f"nº de achado repetido para produtos diferentes: {[k for k, v in nums.items() if len(v) > 1]}")
+    print("\n".join(erros) or f"ok · {len(GUIAS)} guias + amigo secreto ({len(am)} achados) + {len(BUSCAS)} páginas de busca"
+          " com #publi e no sitemap")
     return 1 if erros else 0
 
 
