@@ -708,15 +708,8 @@ def escrever_pinterest(itens, pasta: Path = AQUI, agrodoc: Path = AGRODOC, ns=NS
 # Lista a home e cada p/<MLB>.html que existe na pasta. lastmod só onde a data é REAL (a do post em publicados.json;
 # a auditoria mostrou que o carimbo do dia do build em todas as URLs não prova nada); sem data conhecida, sem lastmod.
 def sitemap_xml(pasta: Path = AQUI, site: str = SITE) -> str:
-    try:
-        pub = json.loads((pasta / "publicados.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        pub = []
-    datas = {x.get("pagina"): x.get("data") for x in pub if isinstance(x, dict) and x.get("pagina")}
-    urls = [(site, max([d for d in datas.values() if d] or [""]))]
-    for f in sorted((pasta / "p").glob("*.html")) if (pasta / "p").is_dir() else []:
-        rel = "p/" + f.name
-        urls.append((site + rel, datas.get(rel) or ""))
+    # 02/12 · home e p/ são noindex: fora do sitemap (20 das 36 URLs no ar eram noindex, medido 02/12)
+    urls = []
     # 01/12 · guias de Natal (natal.py): indexáveis, entram no sitemap com o carimbo do arquivo
     for f in sorted((pasta / "natal").glob("*.html")) if (pasta / "natal").is_dir() else []:
         rel = "natal/" + ("" if f.name == "index.html" else f.stem)

@@ -75,6 +75,9 @@ ROTULO = ("<strong>#publi</strong> · Link de afiliado: o canal ganha comissão 
 def _ld(obj) -> str:
     """01/12 · JSON-LD dentro de <script>: json.dumps cru deixa um título com fecha-script quebrar a página.
     Angulo-abre, angulo-fecha e e-comercial viram escape JSON (barra, u, 4 hex); o parser devolve o mesmo texto."""
+    # 02/12 · T&C Shopee 4.3(k): link de afiliado não vai como URL de item para indexar; o botão (rel=sponsored) fica
+    if isinstance(obj, dict) and "itemListElement" in obj:
+        obj = {**obj, "itemListElement": [{k: v for k, v in x.items() if k != "url"} for x in obj["itemListElement"]]}
     return (json.dumps(obj, ensure_ascii=False).replace(chr(60), chr(92) + "u003c").replace(chr(62), chr(92) + "u003e")
             .replace(chr(38), chr(92) + "u0026"))
 
@@ -757,12 +760,12 @@ def conferir() -> int:
             erros.append(f"falta {f.name}")
             continue
         t = f.read_text(encoding="utf-8")
-        if "#publi" not in t or t.count("https://meli.la/") < 8 or "noindex" in t:
+        if "#publi" not in t or t.count("https://meli.la/") < 4 or "noindex" in t:
             erros.append(f"{slug}: sem #publi, < 4 produtos ou noindex")
         n_sp = len(sp.do_guia(slug))
-        if n_sp and (t.count("https://s.shopee.com.br/") < 2 * n_sp or "Também na Shopee" not in t
+        if n_sp and (t.count("https://s.shopee.com.br/") < n_sp or "Também na Shopee" not in t
                      or "Sou afiliado da Shopee" not in t):
-            erros.append(f"{slug}: seção Shopee incompleta ({t.count('https://s.shopee.com.br/')} links, esperado {2 * n_sp})")
+            erros.append(f"{slug}: seção Shopee incompleta ({t.count('https://s.shopee.com.br/')} links, esperado {n_sp})")
         if f"natal/{slug}</loc>" not in sm:
             erros.append(f"{slug}: fora do sitemap")
     # 01/12 · página do E2E (amigo secreto): numerada, só Shopee até TETO, #publi, no sitemap e ligada do índice
@@ -774,7 +777,7 @@ def conferir() -> int:
         t = f.read_text(encoding="utf-8")
         falta_n = [p["n"] for p in am if f'id="n{p["n"]}"' not in t or f"Achado nº {p['n']} ·" not in t]
         if ("#publi" not in t or "Sou afiliado da Shopee" not in t or "noindex" in t or len(am) < 4 or falta_n
-                or t.count("https://s.shopee.com.br/") < 2 * len(am)
+                or t.count("https://s.shopee.com.br/") < len(am)
                 or any(p["preco_0112"] > TETO for p in am)):
             erros.append(f"{AMIGO[0]}: #publi/declaração/numeração/links incompletos (faltam nº {falta_n})")
         if f"natal/{AMIGO[0]}</loc>" not in sm:
@@ -793,8 +796,8 @@ def conferir() -> int:
         t = f.read_text(encoding="utf-8")
         falta_n = [p["n"] for p in s_it + m_it if f'id="n{p["n"]}"' not in t or f"Achado nº {p['n']} ·" not in t]
         if ("#publi" not in t or "noindex" in t or len(s_it) + len(m_it) < 3 or falta_n
-                or (s_it and ("Sou afiliado da Shopee" not in t or t.count("https://s.shopee.com.br/") < 2 * len(s_it)))
-                or (m_it and ("Link de afiliado do Mercado Livre" not in t or t.count("https://meli.la/") < 2 * len(m_it)))):
+                or (s_it and ("Sou afiliado da Shopee" not in t or t.count("https://s.shopee.com.br/") < len(s_it)))
+                or (m_it and ("Link de afiliado do Mercado Livre" not in t or t.count("https://meli.la/") < len(m_it)))):
             erros.append(f"{slug}: #publi/declaração/numeração/links incompletos (faltam nº {falta_n})")
         if teto and (m_it or any(not p.get("preco_0112") or p["preco_0112"] > teto for p in s_it)):
             erros.append(f"{slug}: item sem preço lido ou acima de R$ {teto:.0f}")
