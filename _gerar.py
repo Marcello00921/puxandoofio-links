@@ -551,6 +551,7 @@ def js_contador(ns: str, pagina: str) -> str:
 SITE = "https://puxandoofio.pages.dev/"
 # Código da meta p:domain_verify do Pinterest: vem do Marcello (só ele loga na conta). Vazio = a meta não sai.
 PINTEREST_VERIFICACAO = ""
+GOOGLE_VERIFICACAO = "WOVgGNM-5_XoIALaLck5meONgJNr7WizWq6LX7u28-A"   # Search Console, 02/12 (python tools/search_console.py token)
 ESTADOS_REFUTADOS = ("postado", "render_ok")
 FEED_MAX = 50
 AVISO_IA = "Feito com ajuda de IA."
@@ -1133,6 +1134,7 @@ def gerar(itens, ns=NS, rec=None, estado=None):
                      '(ele só cresce).') if vendidos_de else ""
     contador = js_contador(ns, "visita")
     verif = (f'<meta name="p:domain_verify" content="{e(PINTEREST_VERIFICACAO)}">\n' if PINTEREST_VERIFICACAO else "")
+    verif += (f'<meta name="google-site-verification" content="{e(GOOGLE_VERIFICACAO)}">\n' if GOOGLE_VERIFICACAO else "")
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
