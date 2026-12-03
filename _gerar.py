@@ -423,6 +423,8 @@ a.destaque:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 h2.titulo{font-size:1.1rem;font-weight:800;color:var(--graf);margin:0 0 10px}
 .sub{margin:-6px 0 10px;font-size:.78rem;color:var(--cinza)}
 .recente,.ofertas{margin:0 0 22px}
+.natal-links{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.natal-links a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid currentColor;border-radius:999px;text-decoration:none;font-size:.95rem}
 .destaque{background:var(--cartao);border:2px solid var(--cta);border-radius:12px;overflow:hidden;margin:0 0 12px;position:relative}
 .destaque .foto{display:block;background:#fff;height:172px}
 .destaque .foto img{display:block;width:100%;height:100%;object-fit:contain}
@@ -987,8 +989,24 @@ def _bloco_natal(itens, est, videos) -> str:
             '    <p class="sub">Achados que custavam até R$ 150 na última vez que o canal leu o anúncio. '
             'O preço de hoje é o do Mercado Livre.</p>' + nl +
             f'    <ul class="trilho" aria-label="Presentes de Natal">{lis}</ul>' + nl +
-            '    <p class="sub"><a href="natal/">Mais ideias: 10 guias de presentes de Natal</a></p>' + nl +
-            '  </section>' + nl)
+            '    <p class="sub"><a href="natal/">Mais ideias: todos os guias de presentes de Natal</a></p>' + nl +
+            _links_natal() + '  </section>' + nl)
+
+
+# 02/12 · a home liga direto as páginas de busca de dezembro (a bio do TikTok aponta para a home; link interno também
+# ajuda o Google a achar as páginas novas). Só entra o que existe na pasta.
+NATAL_BUSCAS = (("presente-de-natal-para-pai", "Para pai"), ("presente-de-natal-para-mae", "Para mãe"),
+                ("presente-de-natal-para-namorado", "Para namorado"), ("presente-de-natal-para-avos", "Para avós"),
+                ("presente-de-natal-para-crianca", "Para criança"),
+                ("presente-de-natal-para-a-familia-toda", "Para a família toda"),
+                ("presente-de-natal-para-quem-tem-tudo", "Para quem tem tudo"),
+                ("presente-de-casa-nova", "Casa nova"))
+
+
+def _links_natal(e=html.escape) -> str:
+    lis = "".join(f'<li><a href="natal/{s}">{e(t)}</a></li>' for s, t in NATAL_BUSCAS
+                  if (AQUI / "natal" / f"{s}.html").is_file())
+    return f'    <ul class="natal-links" aria-label="Presente de Natal por pessoa">{lis}</ul>\n' if lis else ""
 
 
 # 17/10 · ponte canal → guia: os vídeos de chamada do guia (cep_guia, cartao_luhn_guia, cpf_identidade_guia) mandam à

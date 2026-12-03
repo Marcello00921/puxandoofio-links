@@ -191,6 +191,7 @@ PARA = {
     "1dMnXoH": "Para o primeiro tablet da casa: vídeo, leitura e aula.",
     "2LRrExA": "Para quem precisa trocar de celular e quer bastante espaço.",
     "1KHbNSb": "Para imprimir trabalho de escola e documento gastando pouca tinta.",
+    "1TfXDuo": "Para a família ver filme e jogo juntos numa tela de 50 polegadas 4K, com Roku TV.",
 }
 
 FIO_ONDA = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='120'%3E%3Cpath "
@@ -293,6 +294,29 @@ body{background:radial-gradient(120% 60% at 50% 0,#1d2748 0,#0d1326 70%) no-repe
 .lista{padding-left:64px}.lista::before{left:14px}.item::before{left:-48px;top:50%;margin-top:-8px}
 .item{display:grid;grid-template-columns:400px 1fr;gap:44px;align-items:center;padding-bottom:64px}
 .item .corpo{padding:0}.item h2{font-size:2rem}.botao{display:inline-flex;min-width:320px}
+}
+/* 02/12 20:28 · CLIQUE no celular (medido no ar a 390×844: 0 botão na 1ª tela, o 1º em 1.096 px, cada achado com
+   ~550 px = um por tela). Abaixo de 860 px o achado vira linha: foto 112 px à esquerda, título e botão à direita
+   (~230 px), e o 1º botão entra na 1ª tela. */
+@media (max-width:859px){
+.abre{padding-bottom:10px}.abre h1{font-size:clamp(1.7rem,7.2vw,4.5rem);line-height:1.04}.abre .lead{font-size:.98rem}
+.fio-h{margin-top:8px;height:16px}
+.loja{margin:18px 0 4px;font-size:1.25rem}.loja-sub{margin:0 0 12px;font-size:.82rem;line-height:1.4}
+.lista{padding-left:26px}.lista::before{left:-2px}
+.item{display:grid;grid-template-columns:112px 1fr;gap:0 14px;align-items:start;padding:0 0 24px}
+.item::before{left:-24px;top:46px;width:12px;height:12px;border-width:3px}
+.foto{aspect-ratio:1;border-radius:14px;padding:6px;box-shadow:none}
+.item .corpo{padding:0}
+.item h2{font-size:1.06rem;line-height:1.2}
+.item .para{margin-top:4px;font-size:.9rem;line-height:1.35}
+.item .vend,.item .neutro{margin-top:4px;font-size:.8rem}
+.item .oferta{margin-top:6px}.item .oferta .preco{font-size:1.3rem}
+.item .botao{min-height:46px;margin-top:8px;padding:8px 12px;font-size:.95rem;border-radius:10px}
+}
+/* 02/12 · no 1440×900 o título de 4,5rem empurrava o 1º botão para 866–905 px (fora da tela): título menor e foto de 300 px */
+@media (min-width:860px){
+.abre h1{font-size:clamp(2.4rem,4.2vw,3.4rem)}.abre{padding:10px 0 14px}.loja{margin-top:18px}.loja-sub{margin-bottom:16px}
+.item{grid-template-columns:300px 1fr;gap:36px;padding-bottom:44px}
 }
 .guias{display:grid;gap:18px}
 .guias a{display:grid;grid-template-columns:1fr;gap:16px;padding:16px;border-radius:20px;background:#141c38;border:1px solid #2a3457}
@@ -567,7 +591,10 @@ def escrever_amigo(d=TEMA) -> dict:
 # 01/12). O ML não entra em página de preço: o preço do ML só se lê pela API com token (vitrine_precos.py, sem token
 # hoje) e raspar a página é proibido (Termos §12); afirmar «até R$ X» sem leitura seria oferta enganosa (CDC 37).
 ML_NUM = {"26h1ykX": 11, "1TGv8Ad": 12, "31yHAFH": 13, "2HaDjRs": 14, "2UbrVFa": 15, "2ce9rap": 16, "1CJZpoH": 17,
-          "31NxnbM": 18, "1UfDpUm": 21, "1Hmbnbt": 22, "1cyXGyb": 23, "2wesnnh": 24, "2orRQUj": 25, "1mH7zn2": 26}
+          "31NxnbM": 18, "1UfDpUm": 21, "1Hmbnbt": 22, "1cyXGyb": 23, "2wesnnh": 24, "2orRQUj": 25, "1mH7zn2": 26,
+          # 02/12 · as 6 páginas de busca da noite (nº novos a partir de 27; nenhum reaproveita nº já usado)
+          "24ghTLF": 27, "2CZHkCm": 28, "1Yi6fky": 29, "1qQ7uEq": 30, "1oAh8DB": 31, "1wKNYX1": 32, "2bwrwEt": 33,
+          "2nmP3FC": 34, "1dMnXoH": 35, "1TfXDuo": 36, "26uyPHY": 37, "2AUhJLu": 38, "1JCnTgF": 39}
 # slug, título, descrição, abertura, teto (R$ ou None), ids Shopee (None = todos até o teto), códigos ML
 BUSCAS = [
     ("amigo-secreto-ate-30-reais", "Amigo secreto até R$ 30: achados da Shopee",
@@ -592,6 +619,45 @@ BUSCAS = [
      "Para a mãe que cozinha, cuida da casa ou merece um perfume. Cada achado tem número, foto do anúncio e o link da "
      "loja.", None, ["sp08", "sp03", "sp07", "sp05"],
      ["1UfDpUm", "1Hmbnbt", "1cyXGyb", "2wesnnh", "2orRQUj", "1mH7zn2"]),
+    # 02/12 noite · 6 buscas de dezembro com sugestão REAL do Google (suggestqueries, 02/12 20:2x; prova em
+    # saida/casa/lista_02dez/BUSCAS_02dez.json). Cada uma com produtos e ângulo próprios, não troca de palavra.
+    # Ordem: o que a busca promete primeiro, e dentro disso a comissão maior (ranking da skill afiliado-ml).
+    ("presente-de-natal-para-namorado", "Presente de Natal para namorado: perfume, jogo e moto",
+     "Ideias de presente de Natal para namorado: perfume marcante, kit de body splash, controle de PS5 ou Xbox, fone "
+     "de treino e intercomunicador de capacete, numerados, com link direto.",
+     "Para o namorado que joga, treina, anda de moto ou só quer cheirar bem no réveillon. Cada achado tem número, foto do "
+     "anúncio e o link da loja.", None, ["sp01"],
+     ["1TGv8Ad", "26h1ykX", "24ghTLF", "2CZHkCm", "1Yi6fky", "1qQ7uEq"]),
+    ("presente-de-natal-para-quem-tem-tudo", "Presente de Natal para quem tem tudo: o útil que ninguém compra para si",
+     "O que dar de presente de Natal para quem tem tudo: bomba de ar para pneu, nível a laser, câmera veicular, "
+     "jogo de chaves e garrafa térmica, numerados, com link direto.",
+     "Quem tem tudo quase nunca tem o objeto útil que adia comprar: a bomba de pneu, o nível para o quadro torto, a "
+     "câmera do carro. A lista é disso.", None, ["sp04", "sp07"],
+     ["2ce9rap", "1mH7zn2", "31NxnbM", "2UbrVFa", "1CJZpoH"]),
+    ("presente-de-casa-nova", "Presente de casa nova: cozinha, água e o primeiro quadro na parede",
+     "Ideias de presente de casa nova para casal ou amiga: jogo de panelas, purificador de água, robô aspirador, "
+     "parafusadeira, nível a laser e utensílios de silicone, numerados.",
+     "A casa nova sempre pede três coisas na primeira semana: panela, água filtrada e ferramenta para montar móvel e "
+     "pendurar quadro. Cada achado tem número, foto do anúncio e o link da loja.", None, ["sp02", "sp08", "sp03"],
+     ["1mH7zn2", "1Hmbnbt", "1oAh8DB", "2wesnnh", "1wKNYX1", "31NxnbM"]),
+    ("presente-de-natal-para-crianca", "Presente de Natal para criança: férias no quintal e na tela",
+     "Ideias de presente de Natal para criança: triciclo elétrico de drift, piscina inflável de 2.400 litros, tablet "
+     "Lenovo e controle de PS5, numerados, com foto do anúncio e link direto.",
+     "As férias começam junto com o Natal: brinquedo para gastar energia no quintal, piscina para o calor e uma tela "
+     "para os dias de chuva. Confira no anúncio a idade e o peso indicados pelo fabricante.", None, [],
+     ["2bwrwEt", "2nmP3FC", "1dMnXoH", "24ghTLF"]),
+    ("presente-de-natal-para-a-familia-toda", "Presente de Natal para a família toda: um presente só, todo mundo usa",
+     "Presente de Natal para a família toda: Smart TV 50 polegadas, caixa de som JBL Boombox, piscina inflável, robô "
+     "aspirador, panificadora e lavadora Kärcher, numerados.",
+     "Quando a família junta o dinheiro para um presente só, vale o que todo mundo usa: a TV da sala, o som do churrasco, "
+     "a piscina do quintal. Cada achado tem número, foto do anúncio e o link da loja.", None, [],
+     ["1TfXDuo", "26uyPHY", "2nmP3FC", "1wKNYX1", "2orRQUj", "2AUhJLu"]),
+    ("presente-de-natal-para-avos", "Presente de Natal para avós: conforto sem complicação",
+     "Ideias de presente de Natal para avó e avô: purificador de água, aspirador sem fio, panificadora, tablet de "
+     "10 polegadas, planta artificial que não precisa regar e garrafa térmica, numerados.",
+     "Para avó e avô, presente bom é o que tira esforço do dia: água gelada sem galão, aspirador leve sem fio, pão "
+     "feito pela máquina. Cada achado tem número, foto do anúncio e o link da loja.", None, ["sp07"],
+     ["2wesnnh", "1cyXGyb", "2orRQUj", "1dMnXoH", "1mH7zn2"]),
 ]
 PINS_BUSCA = PINS.with_name("pins_busca.csv")
 
@@ -604,7 +670,7 @@ def busca_itens(b) -> tuple[list, list]:
         s_it = sorted((p for p in sps if p.get("preco_0112") and p["preco_0112"] <= teto), key=lambda p: p["n"])
     else:
         por = {p["id"]: p for p in sps}
-        s_it = sorted((por[i] for i in ids if i in por), key=lambda p: p["n"])
+        s_it = [por[i] for i in ids if i in por]   # 02/12 · a ordem da lista é a do assunto, não a do nº
     prod = produtos()
     m_it = [dict(prod[c], n=ML_NUM[c], cod=c, para=PARA[c]) for c in cods if c in prod and c in PARA]
     return s_it, m_it
@@ -626,22 +692,22 @@ def escrever_buscas(d=TEMA) -> dict:
         slug, titulo, desc, abre, teto, _ids, _cods = b
         s_it, m_it = busca_itens(b)
         canon = f"{g.SITE}natal/{slug}"
-        todos = s_it + m_it
+        todos = m_it + s_it          # 02/12 · Mercado Livre primeiro: é o assunto da página e a meta da noite
         ld = _ld({"@context": "https://schema.org", "@type": "ItemList", "name": titulo,
                   "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"Achado nº {p['n']}: {p['titulo']}",
                                        "url": p["link"]} for i, p in enumerate(todos)]})
         abre_html = (f'<h1>{e(titulo)}</h1><p class="lead">{e(abre)}</p>'
                      f'<p class="conta">{len(todos)} achados numerados, com a foto do anúncio e link direto</p>')
         corpo = ""
-        if s_it:
-            corpo += (f'<section aria-labelledby="sp-{slug}"><h2 class="loja" id="sp-{slug}">Na Shopee</h2>'
-                      f'<p class="loja-sub"><strong>#publi</strong> · {e(sp.DECLARACAO)}</p>'
-                      f'<ul class="lista">{"".join(_amigo_item(p, n == 0) for n, p in enumerate(s_it))}</ul></section>\n')
         if m_it:
             corpo += (f'<section aria-labelledby="ml-{slug}"><h2 class="loja" id="ml-{slug}">No Mercado Livre</h2>'
                       f'<p class="loja-sub"><strong>#publi</strong> · Link de afiliado do Mercado Livre: se você comprar, '
                       f'o canal recebe comissão e o preço para você é o mesmo. Preço, frete e estoque são os do anúncio.</p>'
-                      f'<ul class="lista">{"".join(_ml_item(p, not s_it and n == 0) for n, p in enumerate(m_it))}</ul></section>\n')
+                      f'<ul class="lista">{"".join(_ml_item(p, n == 0) for n, p in enumerate(m_it))}</ul></section>\n')
+        if s_it:
+            corpo += (f'<section aria-labelledby="sp-{slug}"><h2 class="loja" id="sp-{slug}">Na Shopee</h2>'
+                      f'<p class="loja-sub"><strong>#publi</strong> · {e(sp.DECLARACAO)}</p>'
+                      f'<ul class="lista">{"".join(_amigo_item(p, not m_it and n == 0) for n, p in enumerate(s_it))}</ul></section>\n')
         corpo += _t_outros(slug)
         (PASTA / f"{slug}.html").write_text(_t_pagina(d, titulo, desc, canon, ld, "natal-" + slug, abre_html, corpo),
                                             encoding="utf-8", newline="\n")
@@ -708,8 +774,8 @@ def escrever() -> dict:
         txt = f'<h2>{e(titulo)}</h2><p class="desc">{e(desc)}</p><p class="qtd">{len(itens)} presentes</p>'
         cartoes.append(f'<li><a href="{slug}"><div class="tira">{tira}</div>{txt}</a></li>')
     ld = _ld({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Guias de presentes de Natal"})
-    abre_html = ('<h1>Guias de presentes de Natal</h1><p class="lead">Dez listas curtas, separadas por quem vai ganhar. '
-                 'Cada presente tem a foto do anúncio e o link direto para o Mercado Livre.</p>')
+    abre_html = ('<h1>Guias de presentes de Natal</h1><p class="lead">Listas curtas, separadas por quem vai ganhar. '
+                 'Cada presente tem a foto do anúncio e o link direto para o Mercado Livre ou a Shopee.</p>')
     am = amigo_itens()
     tira = "".join(f'<img src="{e(p["foto"])}" width="320" height="320" loading="lazy" decoding="async" alt="">'
                    for p in am[:3] if p.get("foto"))
@@ -723,8 +789,8 @@ def escrever() -> dict:
                               f'<p class="desc">{e(b[2])}</p><p class="qtd">{len(s_it) + len(m_it)} achados numerados</p></a></li>')
     corpo = f'<ul class="guias">{"".join(cartoes)}</ul>'
     (PASTA / "index.html").write_text(
-        _t_pagina(d, "Guias de presentes de Natal 2026", "10 guias de presentes de Natal com links do Mercado Livre: "
-                  "para ele, para ela, gamer, carro, ferramentas, cozinha, fitness, verão e tecnologia.",
+        _t_pagina(d, "Guias de presentes de Natal 2026", f"{len(GUIAS) + len(BUSCAS) + 1} guias de presentes de Natal com links do Mercado Livre e da Shopee: "
+                  "pai, mãe, namorado, avós, criança, família, casa nova, amigo secreto e quem tem tudo.",
                   f"{g.SITE}natal/", ld, "natal-index", abre_html, corpo), encoding="utf-8", newline="\n")
     pins_sp = []
     for p in sp.itens():
