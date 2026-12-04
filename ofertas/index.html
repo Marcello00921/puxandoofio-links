@@ -116,6 +116,8 @@ ol.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; gri
 
 <script>
 const $ = id => document.getElementById(id);
+const LOJAS = /(^|\.)(amazon\.com\.br|amzn\.to|mercadolivre\.com\.br|mercadolibre\.com|meli\.la|shopee\.com\.br|s\.shopee\.com\.br)$/i;
+const seguro = u => { try { const x = new URL(u); return x.protocol === "https:" && LOJAS.test(x.hostname) ? x.href : null } catch (e) { return null } };
 const brl = v => v == null ? "—" : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const CAT_SHORT = {
@@ -177,7 +179,7 @@ function render() {
           <div class="prices"><span class="now">${brl(d.p)}</span>${d.o ? `<span class="old">${brl(d.o)}</span>` : ""}</div>
           <div class="meta"><span class="w"></span>${d.e > 1 ? `<span>em ${d.e} canais</span>` : ""}${d.k ? `<span class="warn">loja não deixou checar</span>` : ""}${d.z ? `<span class="sus">⚠ desconto suspeito: revendedor, confira o preço normal</span>` : ""}</div>
         </div></a>`;
-    const a = li.querySelector("a"); a.href = d.u; a.rel = "sponsored noopener"; a.target = "_blank";
+    const a = li.querySelector("a"); const hu = seguro(d.u); if (!hu) continue; a.href = hu; a.rel = "sponsored noopener"; a.target = "_blank";
     if (d.i) li.querySelector("img").src = d.i; else li.querySelector(".ph").textContent = (d.t || "?").trim()[0].toUpperCase();
     li.querySelector(".t").textContent = d.t;
     li.querySelector(".w").textContent = d.w || d.s;
@@ -202,7 +204,8 @@ function cupons(list) {
         .catch(() => { const s = getSelection(), rg = document.createRange(); rg.selectNodeContents(b); s.removeAllRanges(); s.addRange(rg) });
       row.appendChild(b);
     }
-    const a = document.createElement("a"); a.href = c.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Abrir";
+    const cu = seguro(c.url); if (!cu) continue;
+    const a = document.createElement("a"); a.href = cu; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Abrir";
     row.appendChild(a); box.appendChild(row);
   }
 }
