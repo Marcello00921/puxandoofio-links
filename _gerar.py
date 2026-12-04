@@ -512,7 +512,7 @@ JS_CONTADOR = """
   if(navigator.webdriver||/HeadlessChrome|Lighthouse|bot[\\/;]|crawl|spider|facebookexternalhit|Bytespider|Google-InspectionTool/i.test(ua)){hit('robo');return;}
   var app=/musical_ly|trill_|BytedanceWebview|TikTok/i.test(ua)?'tiktok':/Instagram/.test(ua)?'instagram':/FBAN|FBAV|FB_IAB/.test(ua)?'facebook':'outro';
   var o=m?m[1]:(app==='tiktok'||/tiktok\\.com/.test(rf))?'tt':(app==='instagram'||/instagram\\.com/.test(rf))?'ig':/pinterest\\./.test(rf)?'pin':'direto';
-  if(['pin','ig','tt','direto'].indexOf(o)<0){o='outro';}
+  if(['pin','ig','tt','direto','wa','tg','em','th','x','fb','kw','yt'].indexOf(o)<0){o='outro';}
   hit(P);
   hit(P+'-'+o);
   hit('app-'+app);
@@ -532,7 +532,10 @@ JS_CONTADOR = """
   },true);
 })();
 """
-ORIGENS = ("tt", "pin", "ig", "direto", "outro")
+# 03/12 · frentes do INUNDAR (saida/canal/afiliado_03dez/APLICADO_INUNDAR.md): cada canal novo leva ?o=<sigla> no link,
+# para o contador separar a frente (antes caía tudo em «outro»). wa canal WhatsApp · tg Telegram · em e-mail ·
+# th Threads · x X · fb Facebook · kw Kwai · yt YouTube PT.
+ORIGENS = ("tt", "pin", "ig", "direto", "wa", "tg", "em", "th", "x", "fb", "kw", "yt", "outro")
 APPS = ("tiktok", "instagram", "facebook", "outro")
 CASA_ROBO = ("robo",)        # automação/robô: não entra em visita nem em clique (o ?o=casa não soma nada)
 
@@ -1087,6 +1090,10 @@ def _bloco_amazon(linhas, e=html.escape) -> str:
 
 def _bloco_shopee(e=html.escape) -> str:
     """01/12 · achados da Shopee no molde do bloco Amazon (.amz no trilho); dados únicos em shopee.py."""
+    # 🔴 03/12 · importado de outra pasta (vitrine_contador --teste-navegador roda em tools/explicador), o `import shopee`
+    # falhava em silêncio e o bloco sumia: o portão via «index.html difere do gerador» desde 01/12. Caminho fixo agora.
+    if str(AQUI) not in sys.path:
+        sys.path.insert(0, str(AQUI))
     try:
         import shopee as sp
     except ImportError:

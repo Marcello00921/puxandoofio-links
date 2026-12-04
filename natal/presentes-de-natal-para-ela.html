@@ -164,7 +164,7 @@ body{background:radial-gradient(120% 60% at 50% 0,#1d2748 0,#0d1326 70%) no-repe
   if(navigator.webdriver||/HeadlessChrome|Lighthouse|bot[\/;]|crawl|spider|facebookexternalhit|Bytespider|Google-InspectionTool/i.test(ua)){hit('robo');return;}
   var app=/musical_ly|trill_|BytedanceWebview|TikTok/i.test(ua)?'tiktok':/Instagram/.test(ua)?'instagram':/FBAN|FBAV|FB_IAB/.test(ua)?'facebook':'outro';
   var o=m?m[1]:(app==='tiktok'||/tiktok\.com/.test(rf))?'tt':(app==='instagram'||/instagram\.com/.test(rf))?'ig':/pinterest\./.test(rf)?'pin':'direto';
-  if(['pin','ig','tt','direto'].indexOf(o)<0){o='outro';}
+  if(['pin','ig','tt','direto','wa','tg','em','th','x','fb','kw','yt'].indexOf(o)<0){o='outro';}
   hit(P);
   hit(P+'-'+o);
   hit('app-'+app);
