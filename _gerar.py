@@ -414,6 +414,8 @@ a.guia{display:flex;align-items:center;gap:8px;min-height:48px;margin:6px 0 0;pa
 a.guia strong{flex:1}
 a.guia-gratis{display:flex;align-items:center;gap:8px;min-height:44px;margin:6px 0 0;padding:4px 10px;border-radius:8px;color:#fff;text-decoration:none;font-size:.86rem;line-height:1.2;background:var(--fio)}
 a.guia-gratis strong{flex:1}
+a.numeros{display:flex;align-items:center;gap:8px;min-height:44px;margin:6px 0 0;padding:4px 10px;border:2px solid var(--fio);border-radius:8px;color:var(--graf);text-decoration:none;font-size:.86rem;line-height:1.2;background:var(--cartao)}
+a.numeros strong{flex:1}
 a.destaque{display:flex;align-items:center;gap:8px;min-height:52px;margin:10px 0 0;padding:6px 12px;border-radius:10px;color:#fff;text-decoration:none;font-size:.95rem;line-height:1.2;background:var(--cta)}
 a.destaque strong{flex:1}
 a.destaque:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
@@ -1026,6 +1028,20 @@ GUIA_GRATIS = {"cod": "guia-gratis", "texto": "Aprenda grátis: capítulos do gu
                "link": "https://guia.agrodocai.com.br/?utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
 
 
+# 06/12 · «Os números que você carrega» (Kiwify xSlHo11, R$ 19,90) é o produto do tema dos vídeos de DDD, data do pneu e
+# CPF e não estava na bio: 0 visita (vendas_05dez/DIAGNOSTICO.md §1). A faixa leva à página própria (que tem o checkout),
+# com UTM de bio; o contador soma c-numeros no clique. Linha só de texto, 44 px, logo DEPOIS do destaque do vídeo, para não empurrar o botão dele da dobra (G8).
+NUMEROS = {"cod": "numeros", "texto": "Os números que você carrega: CPF, CEP, cartão (guia em PDF)", "rotulo": "R$ 19,90",
+           "link": "https://funis-casa.ranqia-api.workers.dev/numeros/?utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
+
+
+def _bloco_numeros(n=NUMEROS, e=html.escape) -> str:
+    if not n:
+        return ""
+    return (f'    <a class="numeros" href="{e(n["link"])}" data-cod="{e(n["cod"])}" rel="noopener">'
+            f'<strong>{e(n["texto"])}</strong> <span class="guia-preco">{e(n["rotulo"])}</span></a>\n')
+
+
 def _destaque_natal() -> str:
     """01/12 · o carrossel do TikTok diz «Na bio: achado nº N» e a bio aponta para esta home: o destaque no topo leva à
     página numerada (natal/amigo-secreto-ate-50-reais), visível na 1ª tela do celular. Só aparece se a página existe."""
@@ -1174,7 +1190,7 @@ def gerar(itens, ns=NS, rec=None, estado=None):
     <p>Os produtos dos vídeos e outros achados.</p>
     <p class="ia">Os vídeos do canal têm narração com voz sintética (IA).</p>
 {_destaque_natal()}{_bloco_guia()}  </header>
-{bloco}{ofertas}{amazon}  <h2 class="titulo" id="t-todos">Todos os produtos</h2>
+{bloco}{_bloco_numeros()}{ofertas}{amazon}  <h2 class="titulo" id="t-todos">Todos os produtos</h2>
   <div class="barra">
     <input id="busca" class="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" autocomplete="off">
     <div class="chips" role="group" aria-label="Categorias">{''.join(chips)}</div>
