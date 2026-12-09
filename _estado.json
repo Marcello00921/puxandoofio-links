@@ -2,19 +2,17 @@
  "cliques": {
   "1rwicCP": 1
  },
- "cliques_lido_em": "2026-12-01T08:44-04:00",
+ "cliques_lido_em": "2026-12-09T15:05-04:00",
  "fila": {
   "cods": [
-   "1TGv8Ad",
-   "1mH7zn2",
-   "1JCnTgF"
+   "2GvvMze"
   ],
   "depois_de": [
-   "2UDwyp1"
+   "1mH7zn2"
   ]
  },
  "fora": {},
- "gerado_em": "2026-12-01T09:44:25-03:00",
+ "gerado_em": "2026-12-09T16:05:05-03:00",
  "precos": {},
  "vendidos": {
   "14Y6TNV": 1000,
@@ -78,6 +76,7 @@
   "2cvPLrm": 500,
   "2dj8cD6": 1000,
   "2fCmEom": 5000,
+  "2gUWEeF": 50000,
   "2nmP3FC": 50000,
   "2orRQUj": 10000,
   "2q9Qgq1": 500,

@@ -219,6 +219,8 @@ CURTO = {
     "1mH7zn2": ("Palmeira artificial de 1 metro com vaso", "casa"),
     "2KawELS": None,  # 09/10 refutador: provável jogo pré-carregado (réplica/pirataria não descartada)
     "32AYhcg": ("Petisco Churu para gatos, kit com 6", "pet"),
+    # 09/12 (pauta de afiliado, afiliado_links.md item 1): Kemei KM-2299, meli.la/2gUWEeF com matt_word=puxandoofio
+    "2gUWEeF": ("Máquina de acabamento Kemei KM-2299 sem fio", "beleza"),
 }
 
 
@@ -504,10 +506,21 @@ footer a{color:#5E0810}
 # ?v=, P-v e v-<código> (v-ausente se o código não está na página); no 1º toque/clique/tecla, ativa e ativa-<o>; no
 # clique, c-<código>, clique-<o> e, no produto do ?v=, clique-v e cv-<código>. Automação ou robô (navigator.webdriver,
 # UA de navegador sem tela, Lighthouse, robô de busca/prévia): só "robo", e nada mais conta (13/10).
+# 09/12 (fila cursos «Beacon por artigo com chave humana» + fila dinheiro «?o=tt_<slug>»; tools/confere_beacon_artigo.py):
+#   · a «ativa» passa a ter a chave da PÁGINA (P-ativa: a-<slug>-ativa nos artigos do Guia, visita-ativa na vitrine)
+#     e só conta GESTO REAL: evento com isTrusted (o dispatchEvent de script não conta), depois de ATIVA_MS na página
+#     (robô que toca na carga não conta), num navegador que já passou pelo filtro de robô (navigator.webdriver/UA);
+#   · ?o=<origem>_<post> (ex.: ?o=tt_dica-rewind) conta a origem igual (P-tt) E o post: o-<origem>_<post> na visita
+#     e ativa-<origem>_<post> no gesto. A chave por post é do namespace, não da página: a-<slug>-tt_<post> passaria
+#     de 64 caracteres.
+# 🔴 09/12 · o raciocínio que enganou: «?o=tt_dica-rewind conta como tt, então o post está medido». A regra
+#   /[?&]o=([a-z]+)/ casava «tt» e jogava o resto fora: os posts de dica de 09-10/12 (medidos «por ?o=tt por post»)
+#   somavam todos em visita-tt, e um «ativa» sem página não dizia QUAL dos 65 artigos teve gente.
+ATIVA_MS = 1000
 JS_CONTADOR = """
 (function(){
   var B='__BASE__', N='__NS__', P='__PAG__';
-  var m=/[?&]o=([a-z]+)/.exec(location.search);
+  var m=/[?&]o=([a-z]+)(?:_([a-z0-9-]{1,40}))?/.exec(location.search);
   if(m&&m[1]==='casa'){return;}
   function hit(k){try{fetch(B+'/hit/'+N+'/'+k,{keepalive:true,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'}).catch(function(){});}catch(e){}}
   var ua=navigator.userAgent||'', rf=document.referrer||'';
@@ -515,19 +528,21 @@ JS_CONTADOR = """
   var app=/musical_ly|trill_|BytedanceWebview|TikTok/i.test(ua)?'tiktok':/Instagram/.test(ua)?'instagram':/FBAN|FBAV|FB_IAB/.test(ua)?'facebook':'outro';
   var o=m?m[1]:(app==='tiktok'||/tiktok\\.com/.test(rf))?'tt':(app==='instagram'||/instagram\\.com/.test(rf))?'ig':/pinterest\\./.test(rf)?'pin':'direto';
   if(['pin','ig','tt','direto','wa','tg','em','th','x','fb','kw','yt'].indexOf(o)<0){o='outro';}
+  var po=(m&&m[2]&&o!=='outro')?o+'_'+m[2]:'';
   hit(P);
   hit(P+'-'+o);
+  if(po){hit('o-'+po);}
   hit('app-'+app);
   var veio=document.querySelector('.veio'), vc=veio&&veio.querySelector('a[data-cod]');
   vc=vc?vc.getAttribute('data-cod'):'';
   if(vc){hit(P+'-v');hit('v-'+vc);}else if(/[?&]v=/.test(location.search)){hit('v-ausente');}
-  var gente=false;
-  function ativa(){if(gente){return;}gente=true;hit('ativa');hit('ativa-'+o);}
-  ['touchstart','pointerdown','keydown','wheel'].forEach(function(t){addEventListener(t,ativa,{capture:true,passive:true,once:true});});
+  var gente=false, t0=Date.now();
+  function ativa(ev){if(gente||!ev||ev.isTrusted!==true||Date.now()-t0<__ATIVA_MS__){return;}gente=true;hit('ativa');hit('ativa-'+o);hit(P+'-ativa');if(po){hit('ativa-'+po);}}
+  ['touchstart','pointerdown','keydown','wheel'].forEach(function(t){addEventListener(t,ativa,{capture:true,passive:true});});
   document.addEventListener('click',function(ev){
     var a=ev.target&&ev.target.closest?ev.target.closest('a[data-cod]'):null;
     if(!a){return;}
-    ativa();
+    ativa(ev);
     hit('c-'+a.getAttribute('data-cod'));
     hit('clique-'+o);
     if(vc&&veio.contains(a)){hit('clique-v');hit('cv-'+vc);}
@@ -543,7 +558,10 @@ CASA_ROBO = ("robo",)        # automação/robô: não entra em visita nem em cl
 
 
 def js_contador(ns: str, pagina: str) -> str:
-    return JS_CONTADOR.replace("__BASE__", CONTADOR).replace("__NS__", ns).replace("__PAG__", pagina)
+    if len(pagina + "-ativa") > 64:   # Abacus: chave ^[A-Za-z0-9_-.]{3,64}$ (a-<slug>-ativa é a mais longa da página)
+        raise ValueError("chave %s-ativa passa de 64 caracteres" % pagina)
+    return (JS_CONTADOR.replace("__BASE__", CONTADOR).replace("__NS__", ns).replace("__PAG__", pagina)
+            .replace("__ATIVA_MS__", str(ATIVA_MS)))
 
 
 # ───────────── Pinterest por RSS (12/10, item vitrine-rss-pinterest-12out) ─────────────
@@ -1024,7 +1042,7 @@ GUIA = {"cod": "guia", "titulo": "Guia de Claude Code em PDF", "preco": "R$ 39,9
 
 # 28/11 · a faixa leva primeiro ao conteúdo GRÁTIS (capítulos no site + amostra em PDF) e só depois à compra: o
 # checkout direto deu 34 visitas e 0 clique (monitor_venda --trafego, 28/11). O a.guia (compra) segue idêntico.
-GUIA_GRATIS = {"cod": "guia-gratis", "texto": "Aprenda grátis: capítulos do guia de Claude Code", "rotulo": "Ler",
+GUIA_GRATIS = {"cod": "guia-gratis", "texto": "Aprenda grátis: amostra e artigos de Claude Code", "rotulo": "Ler",
                "link": "https://guia.agrodocai.com.br/?utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
 
 

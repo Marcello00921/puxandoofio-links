@@ -807,10 +807,19 @@ def escrever() -> dict:
             w = csv.DictWriter(f, fieldnames=list(pins_sp[0]))
             w.writeheader()
             w.writerows(pins_sp)
+    # 03/12 · a fila do pin_dia/pin_publica usa o ÍNDICE da linha (pins_publicados.jsonl, pins_img/p<i>.jpg):
+    # regravar só as 52 do gerador apagou as linhas 52–72 (busca + Shopee) às 20:59. Preserva a cauda já na fila,
+    # desde que a base 0–51 não tenha mudado (se mudou, os índices mudariam e o pin_dia repetiria pin).
+    cauda = []
+    if PINS.exists():
+        velhos = list(csv.DictReader(PINS.open(encoding="utf-8-sig")))
+        base = [{k: str(v) for k, v in p.items()} for p in pins]
+        if velhos[:len(base)] == base:
+            cauda = velhos[len(base):]
     with PINS.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(pins[0]))
         w.writeheader()
-        w.writerows(pins)
+        w.writerows(pins + cauda)
     amigo = escrever_amigo(d)
     amigo.update(escrever_buscas(d))
     return {**amigo, "guias": len(GUIAS), "pins": len(pins), "pins_shopee": len(pins_sp),
