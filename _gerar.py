@@ -1053,11 +1053,20 @@ NUMEROS = {"cod": "numeros", "texto": "Os números que você carrega: CPF, CEP, 
            "link": "https://funis-casa.ranqia-api.workers.dev/numeros/?utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
 
 
-def _bloco_numeros(n=NUMEROS, e=html.escape) -> str:
+# 09/12 · fila dinheiro «Páginas de isca no ar»: a isca grátis do MESMO produto (checklist de 1 página, captura de
+# e-mail em /api/isca) logo abaixo da faixa paga, com ?o=vitrine (origem da bio do TikTok). Mesma linha de 44 px, abaixo
+# do destaque do vídeo: não mexe na dobra (G8). O contador soma c-isca-numeros no clique.
+ISCA_NUMEROS = {"cod": "isca-numeros", "texto": "Grátis: checklist de 10 minutos do que está registrado em seu nome",
+                "rotulo": "PDF", "link": "https://funis-casa.ranqia-api.workers.dev/isca/numeros/?o=vitrine"}
+
+
+def _bloco_numeros(n=NUMEROS, e=html.escape, isca=ISCA_NUMEROS) -> str:
     if not n:
         return ""
-    return (f'    <a class="numeros" href="{e(n["link"])}" data-cod="{e(n["cod"])}" rel="noopener">'
-            f'<strong>{e(n["texto"])}</strong> <span class="guia-preco">{e(n["rotulo"])}</span></a>\n')
+    linhas = [n] + ([isca] if isca else [])
+    return "".join(f'    <a class="numeros" href="{e(x["link"])}" data-cod="{e(x["cod"])}" rel="noopener">'
+                   f'<strong>{e(x["texto"])}</strong> <span class="guia-preco">{e(x["rotulo"])}</span></a>\n'
+                   for x in linhas)
 
 
 def _destaque_natal() -> str:
