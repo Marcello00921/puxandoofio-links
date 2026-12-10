@@ -265,7 +265,36 @@ def montar_itens():
     sobra = set(CURTO) - {p["link"].rsplit("/", 1)[-1] for p in dados}
     if sobra:
         erros.append(f"títulos curtos sem produto: {sorted(sobra)}")
+    erros += link_da_bio(itens)
     return itens, fora, erros
+
+
+def link_da_bio(itens, reg=None) -> list:
+    """10/12 · etiqueta por canal: o link do cartão sai de afiliado_etiqueta.link_para(mlb, "bio") quando o registro tem
+    o link puxandoofiobio do produto (gerado na central com a etiqueta da bio em uso e registrado com --registrar).
+    Sem ele, fica o link já publicado (legada puxandoofio), que não muda. O título curto segue pelo código antigo
+    (CURTO), e `cod_legado` guarda de onde veio. Volta a lista de erros (vazia se tudo certo)."""
+    sys.path.insert(0, str(AGRODOC / "tools" / "explicador"))
+    try:
+        import afiliado_etiqueta as ae
+    except ImportError as e:
+        return [f"afiliado_etiqueta ausente ({e}): sem escolha do link da bio"]
+    finally:
+        sys.path.pop(0)
+    reg = ae.registro() if reg is None else reg
+    vistos = {i["cod"] for i in itens}
+    erros = []
+    for i in itens:
+        link, _motivo = ae.link_para(i["mlb"], "bio", reg)
+        novo = link.rsplit("/", 1)[-1] if link else ""
+        if not novo or novo == i["cod"]:
+            continue
+        if novo in vistos:
+            erros.append(f"link da bio repetido {novo} ({i['mlb']})")
+            continue
+        vistos.add(novo)
+        i["cod_legado"], i["cod"] = i["cod"], novo
+    return erros
 
 
 def _cod(link) -> str:
