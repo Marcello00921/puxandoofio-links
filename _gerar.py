@@ -221,6 +221,12 @@ CURTO = {
     "32AYhcg": ("Petisco Churu para gatos, kit com 6", "pet"),
     # 09/12 (pauta de afiliado, afiliado_links.md item 1): Kemei KM-2299, meli.la/2gUWEeF com matt_word=puxandoofio
     "2gUWEeF": ("Máquina de acabamento Kemei KM-2299 sem fio", "beleza"),
+    # 12/12 (12.12, afiliado_links.md): gerados na central, matt_word=puxandoofio conferido por GET
+    "1okN8Be": ("Air fryer Mondial 4 litros", "cozinha"),
+    "32Ce67P": ("Celular Galaxy A17, 256 GB", "eletronicos"),
+    "1cZjxhq": ("Smart TV Philco 32 polegadas", "eletronicos"),
+    "1SScacq": ("Smart TV Philips QLED 4K, 50 polegadas", "eletronicos"),
+    "12d4Yia": ("Mala de bordo Sweet Studio", "casa"),
 }
 
 
@@ -556,7 +562,7 @@ JS_CONTADOR = """
   if(navigator.webdriver||/HeadlessChrome|Lighthouse|bot[\\/;]|crawl|spider|facebookexternalhit|Bytespider|Google-InspectionTool/i.test(ua)){hit('robo');return;}
   var app=/musical_ly|trill_|BytedanceWebview|TikTok/i.test(ua)?'tiktok':/Instagram/.test(ua)?'instagram':/FBAN|FBAV|FB_IAB/.test(ua)?'facebook':'outro';
   var o=m?m[1]:(app==='tiktok'||/tiktok\\.com/.test(rf))?'tt':(app==='instagram'||/instagram\\.com/.test(rf))?'ig':/pinterest\\./.test(rf)?'pin':'direto';
-  if(['pin','ig','tt','direto','wa','tg','em','th','x','fb','kw','yt'].indexOf(o)<0){o='outro';}
+  if(['pin','ig','tt','direto','wa','tg','em','th','x','fb','kw','yt','dv'].indexOf(o)<0){o='outro';}
   var po=(m&&m[2]&&o!=='outro')?o+'_'+m[2]:'';
   hit(P);
   hit(P+'-'+o);
@@ -581,7 +587,8 @@ JS_CONTADOR = """
 # 03/12 · frentes do INUNDAR (saida/canal/afiliado_03dez/APLICADO_INUNDAR.md): cada canal novo leva ?o=<sigla> no link,
 # para o contador separar a frente (antes caía tudo em «outro»). wa canal WhatsApp · tg Telegram · em e-mail ·
 # th Threads · x X · fb Facebook · kw Kwai · yt YouTube PT.
-ORIGENS = ("tt", "pin", "ig", "direto", "wa", "tg", "em", "th", "x", "fb", "kw", "yt", "outro")
+# 11/12 · dv = dev.to (#braziliandevs), o canal grátis do Guia (?o=dv_<post>; antes caía em «outro» e o post sumia).
+ORIGENS = ("tt", "pin", "ig", "direto", "wa", "tg", "em", "th", "x", "fb", "kw", "yt", "dv", "outro")
 APPS = ("tiktok", "instagram", "facebook", "outro")
 CASA_ROBO = ("robo",)        # automação/robô: não entra em visita nem em clique (o ?o=casa não soma nada)
 
@@ -870,7 +877,11 @@ def montar_estado(itens, ler_contador=True, anterior=None) -> dict:
     try:
         try:
             import vitrine_precos as vp  # validade e "sai da vitrine": uma regra só, a do leitor de preço
-            for m, r in (vp.carregar().get("itens") or {}).items():
+            arq = AQUI / "_precos.json"
+            lidos = json.loads(arq.read_text(encoding="utf-8")) if arq.is_file() else {}
+            if lidos.get("campanha"):
+                est["campanha"] = lidos["campanha"]
+            for m, r in (lidos.get("itens") or {}).items():
                 c = cod_de.get(m)
                 if c and vp.vale(r, agora):
                     razao = vp.fora_da_vitrine(r)
@@ -918,147 +929,13 @@ def ordenar(itens, est, videos) -> list:
     return [i for _n, i in sorted(enumerate(itens), key=chave)]
 
 
-def _preco(cod, est, e=html.escape) -> str:
-    """Preço lido na API (com a hora) ou o texto neutro. O neutro vai sempre junto: o CSS o mostra quando o JS da
-    página expira o preço (mais de 24 h)."""
-    neutro = '<p class="neutro">Preço e frete atualizados no Mercado Livre</p>'
-    r = (est.get("precos") or {}).get(cod)
-    if not r:
-        return neutro
-    lido = dt.datetime.fromisoformat(r["lido_em"]).astimezone(BRT)
-    out = [f'<div class="oferta"><p class="preco" data-preco="{r["preco"]}" data-em="{e(r["lido_em"])}">'
-           f'<span class="sr">Preço: </span>{reais(r["preco"])}</p>']
-    if r.get("preco_antes") and r.get("desconto_pct"):
-        out.append(f'<p class="antes"><s data-antes="{r["preco_antes"]}"><span class="sr">Preço anterior: </span>'
-                   f'{reais(r["preco_antes"])}</s><span class="off" data-off="{r["desconto_pct"]}">'
-                   f'{r["desconto_pct"]}% OFF</span></p>')
-    if r.get("frete_gratis") is True:
-        out.append('<p class="frete">Frete grátis</p>')
-    out.append(f'<p class="quando">Preço de {lido:%d/%m}, {lido.hour}h · pode mudar</p></div>{neutro}')
-    return "".join(out)
-
-
-def _tags(i, est, videos) -> str:
-    """videos vazio = sem a etiqueta "Do vídeo" (no bloco "Produtos dos vídeos" ela só repetiria o título)."""
-    t = ['<span class="tag">Do vídeo</span>'] if i["cod"] in videos else []
-    r = (est.get("precos") or {}).get(i["cod"])
-    if SELO_OFERTA and r and (r.get("desconto_pct") or 0) >= SELO_OFERTA_MIN:
-        t.append(f'<span class="tag quente">{html.escape(SELO_OFERTA)}</span>')
-    return f'<div class="tags">{"".join(t)}</div>' if t else ""
-
-
-def _vendidos(cod, est) -> str:
-    n = (est.get("vendidos") or {}).get(cod)
-    return f'<p class="vendidos">{vendidos_txt(n)}</p>' if n else ""
-
-
-def _cta(href, cod) -> str:
-    return f'<a class="botao" href="{href}" data-cod="{cod}" rel="{REL}">Ver oferta <span>no Mercado Livre</span></a>'
-
-
-def _foto(href, cod, src, titulo, lado=320, carga='loading="lazy"', e=html.escape) -> str:
-    return (f'<a class="foto" href="{href}" data-cod="{cod}" rel="{REL}" tabindex="-1" aria-hidden="true">'
-            f'<img src="{e(src)}" width="{lado}" height="{lado}" {carga} decoding="async" alt="{e(titulo)}"></a>')
-
-
-def _card(i, est, videos, cliques, e=html.escape) -> str:
-    href, cod = f"https://meli.la/{i['cod']}", e(i["cod"])
-    cats = i["cat"] + (" videos" if i["cod"] in videos else "") + (" mais" if cliques.get(i["cod"]) else "")
-    q = sem_acento(i["titulo"] + " " + CATS[i["cat"]])
-    return (f'<li class="card" data-cat="{cats}" data-q="{e(q)}" data-mlb="{_mlb(i)}" data-cod="{cod}">'
-            f'{_foto(href, cod, i["foto"], i["titulo"])}{_tags(i, est, videos)}'
-            f'<div class="corpo"><h3>{e(i["titulo"])}</h3>{_preco(i["cod"], est)}{_vendidos(i["cod"], est)}'
-            f'{_cta(href, cod)}</div></li>')
-
-
-def _mini(i, est, videos, e=html.escape) -> str:
-    href, cod = f"https://meli.la/{i['cod']}", e(i["cod"])
-    return (f'<li class="mini" data-mlb="{_mlb(i)}" data-cod="{cod}">{_foto(href, cod, i["foto"], i["titulo"])}'
-            f'{_tags(i, est, videos)}<div class="corpo"><h3>{e(i["titulo"])}</h3>{_preco(i["cod"], est)}'
-            f'{_cta(href, cod)}</div></li>')
-
-
-def _destaque(i, est, e=html.escape, selo="Do vídeo mais recente") -> str:
-    href, cod = f"https://meli.la/{i['cod']}", e(i["cod"])
-    return (f'<article class="destaque" data-mlb="{_mlb(i)}" data-cod="{cod}">'
-            f'{_foto(href, cod, i["foto_grande"], i["titulo"], 500, "fetchpriority=" + chr(34) + "high" + chr(34))}'
-            f'<div class="corpo"><p class="selo-video">{e(selo)}</p><h3>{e(i["titulo"])}</h3>'
-            f'{_preco(i["cod"], est)}{_vendidos(i["cod"], est)}{_cta(href, cod)}</div></article>')
-
-
-def _bloco_recente(itens, rec, est, videos, fila=None) -> str:
-    """'Produtos dos vídeos', em ordem de postagem: o do post mais recente em destaque; depois os outros posts do dia
-    dele, os da fila da esteira (render pronto, na ordem da fila) e os posts mais antigos, o mais novo primeiro (os do
-    log da esteira e, na ordem de DOS_VIDEOS, os com post conferido em 09/10). Sem post achado, não há bloco."""
-    por_cod = {i["cod"]: i for i in itens}
-    ordem = [r["cod"] for r in rec or [] if r["cod"] in por_cod]
-    if not ordem:
-        return ""
-    selo = ("Do post mais recente" if rec[0].get("tipo") == "carrossel" and rec[0]["cod"] == ordem[0]
-            else "Do vídeo mais recente")
-    ordem += [t[0] for t in DOS_VIDEOS if t[0] in COM_POST and t[0] in por_cod and t[0] not in ordem]
-    fila = fila or {}
-    dia = set(fila.get("depois_de") or [])
-    k = max([n + 1 for n, c in enumerate(ordem) if c in dia] or [1])  # o destaque é sempre um post
-    ordem[k:k] = [c for c in fila.get("cods") or [] if c in por_cod and c not in ordem]
-    resto = "".join(_mini(por_cod[c], est, set()) for c in ordem[1:])
-    return ('  <section class="recente" aria-labelledby="t-recente">\n'
-            '    <h2 class="titulo" id="t-recente">Produtos dos vídeos</h2>\n'
-            f'    {_destaque(por_cod[ordem[0]], est, selo=selo)}\n'
-            + (f'    <ul class="trilho" aria-label="Outros produtos dos vídeos">{resto}</ul>\n' if resto else "")
-            + '  </section>\n')
-
-
-def _bloco_ofertas(itens, est, videos) -> str:
-    """Desconto do próprio ML (preço riscado lido na API), o maior primeiro. Sem desconto lido, não há bloco."""
-    pr = est.get("precos") or {}
-    com = sorted((i for i in itens if (pr.get(i["cod"]) or {}).get("desconto_pct")),
-                 key=lambda i: -pr[i["cod"]]["desconto_pct"])[:12]
-    if not com:
-        return ""
-    return ('  <section class="ofertas" aria-labelledby="t-ofertas">\n'
-            '    <h2 class="titulo" id="t-ofertas">Em oferta no Mercado Livre</h2>\n'
-            '    <p class="sub">Desconto que o próprio Mercado Livre mostra, na hora da leitura do preço.</p>\n'
-            f'    <ul class="trilho" aria-label="Produtos em oferta">{"".join(_mini(i, est, videos) for i in com)}</ul>\n'
-            '  </section>\n')
-
-
-# 01/12 · aposta 3: "Presentes de Natal", logo abaixo do produto do post. Lista fixa e curta, só de categoria que paga
-# 16% ou 12% ao afiliado generalista e que custava até R$ 150 na última leitura do anúncio (afiliado_links.md, 09/10 a
-# 28/11). A página não promete o preço de hoje: ele só aparece quando a API o lê (_preco). Petisco (Churu) fora:
-# alimento pode pagar 0%. Métrica: clique ÷ visita de fora no contador (base 1 em 59 = 1,7% até 01/12).
-NATAL = ("1TGv8Ad", "1JCnTgF", "1mH7zn2", "25uLCyz", "2ce9rap")
-
-
-def _bloco_natal(itens, est, videos) -> str:
-    por_cod = {i["cod"]: i for i in itens}
-    lis = "".join(_mini(por_cod[c], est, videos) for c in NATAL if c in por_cod)
-    if not lis:
-        return ""
-    nl = chr(10)
-    return ('  <section class="ofertas natal" aria-labelledby="t-natal">' + nl +
-            '    <h2 class="titulo" id="t-natal">Presentes de Natal</h2>' + nl +
-            '    <p class="sub">Achados que custavam até R$ 150 na última vez que o canal leu o anúncio. '
-            'O preço de hoje é o do Mercado Livre.</p>' + nl +
-            f'    <ul class="trilho" aria-label="Presentes de Natal">{lis}</ul>' + nl +
-            '    <p class="sub"><a href="natal/">Mais ideias: todos os guias de presentes de Natal</a></p>' + nl +
-            _links_natal() + '  </section>' + nl)
-
-
-# 02/12 · a home liga direto as páginas de busca de dezembro (a bio do TikTok aponta para a home; link interno também
-# ajuda o Google a achar as páginas novas). Só entra o que existe na pasta.
+# 02/12 · páginas de Natal por pessoa, ligadas na home. Só entra o que existe na pasta.
 NATAL_BUSCAS = (("presente-de-natal-para-pai", "Para pai"), ("presente-de-natal-para-mae", "Para mãe"),
                 ("presente-de-natal-para-namorado", "Para namorado"), ("presente-de-natal-para-avos", "Para avós"),
                 ("presente-de-natal-para-crianca", "Para criança"),
                 ("presente-de-natal-para-a-familia-toda", "Para a família toda"),
                 ("presente-de-natal-para-quem-tem-tudo", "Para quem tem tudo"),
                 ("presente-de-casa-nova", "Casa nova"))
-
-
-def _links_natal(e=html.escape) -> str:
-    lis = "".join(f'<li><a href="natal/{s}">{e(t)}</a></li>' for s, t in NATAL_BUSCAS
-                  if (AQUI / "natal" / f"{s}.html").is_file())
-    return f'    <ul class="natal-links" aria-label="Presente de Natal por pessoa">{lis}</ul>\n' if lis else ""
 
 
 # 17/10 · ponte canal → guia: os vídeos de chamada do guia (cep_guia, cartao_luhn_guia, cpf_identidade_guia) mandam à
@@ -1096,15 +973,6 @@ def _bloco_numeros(n=NUMEROS, e=html.escape, isca=ISCA_NUMEROS) -> str:
     return "".join(f'    <a class="numeros" href="{e(x["link"])}" data-cod="{e(x["cod"])}" rel="noopener">'
                    f'<strong>{e(x["texto"])}</strong> <span class="guia-preco">{e(x["rotulo"])}</span></a>\n'
                    for x in linhas)
-
-
-def _destaque_natal() -> str:
-    """01/12 · o carrossel do TikTok diz «Na bio: achado nº N» e a bio aponta para esta home: o destaque no topo leva à
-    página numerada (natal/amigo-secreto-ate-50-reais), visível na 1ª tela do celular. Só aparece se a página existe."""
-    if not (AQUI / "natal" / "amigo-secreto-ate-50-reais.html").is_file():
-        return ""
-    return ('    <a class="destaque" href="natal/amigo-secreto-ate-50-reais">'
-            '<strong>Amigo secreto até R$ 50: achados numerados</strong> <span class="guia-ler">Ver →</span></a>\n')
 
 
 def _bloco_guia(g=GUIA, e=html.escape, gr=GUIA_GRATIS) -> str:
@@ -1145,129 +1013,33 @@ def amazon_itens(caminho: Path = AMAZON_CSV) -> list:
     return sorted(ok, key=lambda r: (ordem.index(r["tema"]), int(r.get("n") or 0)))
 
 
-def _bloco_amazon(linhas, e=html.escape) -> str:
-    if not linhas:
-        return ""
-    lis = "".join(
-        f'<li class="amz" data-cod="amz-{e(r["asin"])}"><p class="selo-video">{e(AMAZON_TEMAS[r["tema"]])}</p>'
-        f'<h3>{e(r["produto"])}</h3><p class="neutro">Preço e frete na Amazon</p>'
-        f'<a class="botao" href="{e(r["link"])}" data-cod="amz-{e(r["asin"])}" rel="{REL}">Ver na Amazon '
-        f'<span>amazon.com.br</span></a></li>' for r in linhas)
-    return ('  <section class="amazon" aria-labelledby="t-amazon">\n'
-            '    <h2 class="titulo" id="t-amazon">Dos vídeos, na Amazon</h2>\n'
-            f'    <p class="sub">{e(AMAZON_DECLARACAO)}</p>\n'
-            f'    <ul class="trilho" aria-label="Produtos dos vídeos na Amazon">{lis}</ul>\n'
-            '  </section>\n')
-
-
-def _bloco_shopee(e=html.escape) -> str:
-    """01/12 · achados da Shopee no molde do bloco Amazon (.amz no trilho); dados únicos em shopee.py."""
-    # 🔴 03/12 · importado de outra pasta (vitrine_contador --teste-navegador roda em tools/explicador), o `import shopee`
-    # falhava em silêncio e o bloco sumia: o portão via «index.html difere do gerador» desde 01/12. Caminho fixo agora.
+def _ao_lado():
+    """Importado de outra pasta (vitrine_contador), o módulo ao lado do gerador não é achado sem isto."""
     if str(AQUI) not in sys.path:
         sys.path.insert(0, str(AQUI))
-    try:
-        import shopee as sp
-    except ImportError:
-        return ""
-    linhas = sp.itens()
-    if not linhas:
-        return ""
-    lis = "".join(
-        f'<li class="amz" data-cod="{e(p["id"])}"><p class="selo-video">{e(p["categoria"].capitalize())}</p>'
-        f'<h3>{e(p["titulo"])}</h3><p class="neutro">Preço e frete na Shopee</p>'
-        f'<a class="botao" href="{e(p["link"])}" data-cod="{e(p["id"])}" rel="{REL}">Ver na Shopee '
-        f'<span>shopee.com.br</span></a></li>' for p in linhas)
-    return ('  <section class="amazon shopee" aria-labelledby="t-shopee">\n'
-            '    <h2 class="titulo" id="t-shopee">Achados na Shopee</h2>\n'
-            f'    <p class="sub"><strong>#publi</strong> · {e(sp.DECLARACAO)}</p>\n'
-            f'    <ul class="trilho" aria-label="Achados na Shopee">{lis}</ul>\n'
-            '  </section>\n')
+
+
+def shopee_itens() -> list:
+    _ao_lado()
+    import shopee
+    return shopee.itens()
+
+
+def shopee_declaracao() -> str:
+    _ao_lado()
+    import shopee
+    return shopee.DECLARACAO
 
 
 def gerar(itens, ns=NS, rec=None, estado=None):
-    """index.html. estado=None lê _estado.json (assim gerar(itens, NS, rec) reproduz a página publicada)."""
-    e = html.escape
+    """index.html (o desenho mora em _loja.py). estado=None lê _estado.json: assim gerar(itens, NS, rec) reproduz a
+    página publicada."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]{3,64}", ns):
         raise ValueError(f"namespace fora do formato do Abacus: {ns}")
-    est = ler_estado() if estado is None else estado
-    fora = est.get("fora") or {}
-    itens = [i for i in itens if i["cod"] not in fora]
-    fila = est.get("fila") or {}
-    # a conferência do contador remonta rec pelo bloco, que traz a fila: produto da fila nunca vira post aqui
-    rec = [r for r in rec or [] if r["cod"] not in fora and r["cod"] not in set(fila.get("cods") or [])]
-    videos = set(COM_POST) | {r["cod"] for r in rec if r.get("tipo") != "carrossel"}   # "Do vídeo" só com vídeo
-    cliques = est.get("cliques") or {}
-    itens = ordenar(itens, est, videos)
-    contagem = {k: 0 for k in CATS}
-    for i in itens:
-        contagem[i["cat"]] += 1
-    n_video = sum(1 for i in itens if i["cod"] in videos)
-    n_mais = sum(1 for i in itens if cliques.get(i["cod"]))
-    chips = [f'<button type="button" class="chip" data-cat="todos" aria-pressed="true">Todos <span>{len(itens)}</span></button>']
-    if n_mais:
-        chips.append(f'<button type="button" class="chip" data-cat="mais" aria-pressed="false">Mais clicados <span>{n_mais}</span></button>')
-    chips.append(f'<button type="button" class="chip" data-cat="videos" aria-pressed="false">Dos vídeos <span>{n_video}</span></button>')
-    for k, rot in CATS.items():
-        if contagem[k]:
-            chips.append(f'<button type="button" class="chip" data-cat="{k}" aria-pressed="false">{e(rot)} <span>{contagem[k]}</span></button>')
-    cards = [_card(i, est, videos, cliques) for i in itens]
-    bloco = _bloco_recente(itens, rec, est, videos, fila)
-    ofertas = _bloco_natal(itens, est, videos) + _bloco_ofertas(itens, est, videos)
-    amz = amazon_itens()
-    amazon = _bloco_amazon(amz) + _bloco_shopee()
-    publi_amz = (f' Na Amazon: {e(AMAZON_DECLARACAO)}' if amz else "")
-    rodape_amz = (" Os produtos da Amazon são vendidos na Amazon, com o preço, o frete e as condições do anúncio na hora "
-                  "da compra." if amz else "")
-    vendidos_de = est.get("vendidos_de")
-    nota_vendidos = (f' "+N vendidos" é o número que o anúncio mostrava em {vendidos_de[8:10]}/{vendidos_de[5:7]} '
-                     '(ele só cresce).') if vendidos_de else ""
-    contador = js_contador(ns, "visita")
-    verif = (f'<meta name="p:domain_verify" content="{e(PINTEREST_VERIFICACAO)}">\n' if PINTEREST_VERIFICACAO else "")
-    verif += (f'<meta name="google-site-verification" content="{e(GOOGLE_VERIFICACAO)}">\n' if GOOGLE_VERIFICACAO else "")
-    return f"""<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="{REFERRER}">
-<meta name="robots" content="noindex">
-<title>Puxando o Fio · produtos dos vídeos no Mercado Livre</title>
-<meta name="description" content="Os produtos dos vídeos do Puxando o Fio e outros achados, com o link de cada um no Mercado Livre.">
-{verif}<link rel="preconnect" href="https://http2.mlstatic.com">
-<script>document.documentElement.className+=' js';</script>
-<style>{CSS}</style>
-</head>
-<body>
-<p class="publi" id="publi"><strong>Publicidade · links de afiliado</strong> do Mercado Livre (#publi). Se você comprar por eles, o canal pode ganhar comissão, e o preço para você é o mesmo. Na Shopee também: os achados da Shopee são links de afiliado (#publi).{publi_amz}</p>
-<main>
-  <header>
-    <h1>Puxando o Fio</h1>
-    <p>Os produtos dos vídeos e outros achados.</p>
-    <p class="ia">Os vídeos do canal têm narração com voz sintética (IA).</p>
-{_destaque_natal()}{_bloco_guia()}  </header>
-{bloco}{_bloco_numeros()}{ofertas}{amazon}  <h2 class="titulo" id="t-todos">Todos os produtos</h2>
-  <div class="barra">
-    <input id="busca" class="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" autocomplete="off">
-    <div class="chips" role="group" aria-label="Categorias">{''.join(chips)}</div>
-  </div>
-  <p id="contagem" class="contagem" aria-live="polite">{len(itens)} produtos</p>
-  <ul class="grade" id="grade" aria-labelledby="t-todos">
-{chr(10).join(cards)}
-  </ul>
-  <p id="vazio" class="vazio" hidden>Nenhum produto com esse nome. Tente outra palavra ou outra categoria.</p>
-  <footer>
-    <p><strong>Quem mantém esta página:</strong> Puxando o Fio, canal de vídeos que explica como as coisas funcionam por dentro. Contato: <a href="https://www.tiktok.com/@puxandoofioo" rel="noopener">@puxandoofioo no TikTok</a>.</p>
-    <p>Esta página é do canal, não do Mercado Livre, e não vende nem entrega nada. O guia em PDF do topo é do próprio canal, vendido e entregue pela Kiwify. A venda dos produtos é feita no Mercado Livre: preço, frete, estoque, troca, devolução e garantia são os do anúncio no momento da compra.{rodape_amz}</p>
-    <p>Preço, preço riscado e "% OFF" só aparecem quando lidos na API oficial do Mercado Livre, com a data e a hora da leitura em cada produto; com mais de 24 horas, somem.{nota_vendidos} As fotos vêm dos próprios anúncios; os nomes foram resumidos.</p>
-    <p>Sem cookies e sem dado pessoal: a página só soma quantas visitas e quantos cliques cada produto recebe, num contador público (Abacus).</p>
-  </footer>
-</main>
-<script>{JS}</script>
-<script>{contador}</script>
-</body>
-</html>
-"""
+    _ao_lado()
+    import types
+    import _loja
+    return _loja.gerar(types.SimpleNamespace(**globals()), itens, ns, rec, ler_estado() if estado is None else estado)
 
 
 def main():
@@ -1301,6 +1073,7 @@ def main():
     est = montar_estado(itens, ler_contador="--sem-contador" not in sys.argv, anterior=ler_estado())
     dia = rec[0]["postado"][:10] if rec else ""
     est["fila"] = {"depois_de": [r["cod"] for r in rec if r["postado"][:10] == dia], "cods": [f["cod"] for f in fila]}
+    est["carrosseis"] = [r["cod"] for r in rec if r.get("tipo") == "carrossel"]
     ESTADO.write_text(json.dumps(est, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
     print(f"preço válido {len(est['precos'])} · com desconto do ML "
           f"{sum(1 for r in est['precos'].values() if r.get('desconto_pct'))} · fora (pausado/sem estoque) "

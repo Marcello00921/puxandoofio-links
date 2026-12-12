@@ -1,4 +1,14 @@
 {
+ "campanha": {
+  "ate": "2026-12-13T01:00:00-03:00",
+  "pagina": "ofertas/",
+  "titulo": "12.12 no Mercado Livre"
+ },
+ "carrosseis": [
+  "1mH7zn2",
+  "1JCnTgF",
+  "1TGv8Ad"
+ ],
  "cliques": {
   "1rwicCP": 1
  },
@@ -8,12 +18,109 @@
    "2GvvMze"
   ],
   "depois_de": [
-   "1mH7zn2"
+   "25uLCyz"
   ]
  },
  "fora": {},
- "gerado_em": "2026-12-09T16:05:05-03:00",
- "precos": {},
+ "gerado_em": "2026-12-12T19:58:28-03:00",
+ "precos": {
+  "12d4Yia": {
+   "condicao": "No Pix, com saldo Mercado Pago.",
+   "desconto_pct": null,
+   "estoque": null,
+   "fonte": "manual",
+   "frete_gratis": null,
+   "lido_em": "2026-12-12T18:51:00-03:00",
+   "mlb": "MLB68777247",
+   "origem_antes": null,
+   "ou": "Ou R$ 159 em 5x sem juros.",
+   "parcelas": null,
+   "preco": 125.61,
+   "preco_antes": null,
+   "status": null,
+   "vale_ate": "2026-12-13T01:00:00-03:00"
+  },
+  "1SScacq": {
+   "condicao": "Em 10x de R$ 197,90 sem juros.",
+   "desconto_pct": null,
+   "estoque": null,
+   "fonte": "manual",
+   "frete_gratis": null,
+   "lido_em": "2026-12-12T18:51:00-03:00",
+   "mlb": "MLB82650208",
+   "origem_antes": null,
+   "ou": null,
+   "parcelas": null,
+   "preco": 1979.0,
+   "preco_antes": null,
+   "status": null,
+   "vale_ate": "2026-12-13T01:00:00-03:00"
+  },
+  "1cZjxhq": {
+   "condicao": "No Pix.",
+   "desconto_pct": null,
+   "estoque": null,
+   "fonte": "manual",
+   "frete_gratis": null,
+   "lido_em": "2026-12-12T18:51:00-03:00",
+   "mlb": "MLB63036814",
+   "origem_antes": null,
+   "ou": "Ou R$ 1.085 em 10x sem juros.",
+   "parcelas": null,
+   "preco": 999.0,
+   "preco_antes": null,
+   "status": null,
+   "vale_ate": "2026-12-13T01:00:00-03:00"
+  },
+  "1okN8Be": {
+   "condicao": "No Pix.",
+   "desconto_pct": null,
+   "estoque": null,
+   "fonte": "manual",
+   "frete_gratis": null,
+   "lido_em": "2026-12-12T18:51:00-03:00",
+   "mlb": "MLB22530387",
+   "origem_antes": null,
+   "ou": "Ou R$ 239 em 6x sem juros.",
+   "parcelas": null,
+   "preco": 215.1,
+   "preco_antes": null,
+   "status": null,
+   "vale_ate": "2026-12-13T01:00:00-03:00"
+  },
+  "25uLCyz": {
+   "condicao": "No Pix, com saldo Mercado Pago.",
+   "desconto_pct": null,
+   "estoque": null,
+   "fonte": "manual",
+   "frete_gratis": null,
+   "lido_em": "2026-12-12T18:51:00-03:00",
+   "mlb": "MLB5532075156",
+   "origem_antes": null,
+   "ou": "R$ 111,99 nos outros meios.",
+   "parcelas": null,
+   "preco": 92.95,
+   "preco_antes": null,
+   "status": null,
+   "vale_ate": "2026-12-13T01:00:00-03:00"
+  },
+  "32Ce67P": {
+   "condicao": "No Pix.",
+   "desconto_pct": null,
+   "estoque": null,
+   "fonte": "manual",
+   "frete_gratis": null,
+   "lido_em": "2026-12-12T18:51:00-03:00",
+   "mlb": "MLB55254425",
+   "origem_antes": null,
+   "ou": "Ou R$ 1.399 em 9x sem juros.",
+   "parcelas": null,
+   "preco": 1259.0,
+   "preco_antes": null,
+   "status": null,
+   "vale_ate": "2026-12-13T01:00:00-03:00"
+  }
+ },
  "vendidos": {
   "14Y6TNV": 1000,
   "18XoGXZ": 5000,
