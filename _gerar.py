@@ -143,7 +143,7 @@ CURTO = {
     "1TfXDuo": ("Smart TV Philco 50\" 4K Roku TV", "eletronicos"),
     "1bQVXJE": None,  # 30/11 · MLB5262878655 "Anúncio pausado" (web_fetch 30/11, canal-afiliado)
     "2GvvMze": ("Esteira ergométrica dobrável", "esporte"),
-    "2sxN6N2": ("Notebook ASUS Vivobook Go 15, Ryzen 5", "escritorio"),
+    "2sxN6N2": ("Notebook ASUS Vivobook Go 15", "escritorio"),
     "31yHAFH": ("Parafusadeira e chave de impacto GDX 18V-285, 2 baterias", "ferramentas"),
     "1CPQeFQ": ("Kit guitarra Stratocaster para iniciante", "games"),
     "1UfDpUm": ("Perfume 212 VIP Rosé, Carolina Herrera, 125 ml", "beleza"),
