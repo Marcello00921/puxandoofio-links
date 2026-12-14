@@ -8,7 +8,7 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB2197658887",
    "origem_antes": null,
    "ou": "Ou em 12x de R$ 7,26.",
@@ -16,7 +16,7 @@
    "preco": 74.0,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB22530387": {
    "condicao": "No Pix, na cor preta.",
@@ -24,7 +24,7 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB22530387",
    "origem_antes": null,
    "ou": "Ou R$ 249 em 6x sem juros.",
@@ -32,23 +32,23 @@
    "preco": 224.1,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB5070173491": {
-   "condicao": "Em 10x de R$ 66,10 sem juros.",
+   "condicao": "Em 10x de R$ 66,90 sem juros. Oferta relâmpago, até as 10h59.",
    "desconto_pct": null,
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB5070173491",
    "origem_antes": null,
-   "ou": "Ou R$ 652 com o cupom de seguir a loja.",
+   "ou": "Ou R$ 659,99 com o cupom de seguir a loja.",
    "parcelas": null,
-   "preco": 661.0,
+   "preco": 668.99,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-14T10:59:00-04:00"
   },
   "MLB5235590404": {
    "condicao": "À vista.",
@@ -56,15 +56,15 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB5235590404",
    "origem_antes": null,
-   "ou": "Ou em 12x de R$ 20,45.",
+   "ou": "Ou em 12x de R$ 20,81.",
    "parcelas": null,
-   "preco": 207.99,
+   "preco": 211.62,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB5325422870": {
    "condicao": "À vista, na cor branco e preto.",
@@ -72,15 +72,15 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB5325422870",
    "origem_antes": null,
-   "ou": "Ou em 12x de R$ 12,68.",
+   "ou": "Ou em 12x de R$ 10,66.",
    "parcelas": null,
-   "preco": 129.18,
+   "preco": 108.6,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB55254425": {
    "condicao": "No Pix, na cor preta.",
@@ -88,7 +88,7 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB55254425",
    "origem_antes": null,
    "ou": "Ou R$ 1.399 em 9x sem juros.",
@@ -96,7 +96,7 @@
    "preco": 1259.1,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB5532075156": {
    "condicao": "À vista.",
@@ -104,15 +104,15 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB5532075156",
    "origem_antes": null,
-   "ou": "Ou em 12x de R$ 11,78.",
+   "ou": "Ou em 4x de R$ 30 sem juros.",
    "parcelas": null,
    "preco": 119.99,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB5663911748": {
    "condicao": "Em 10x de R$ 387,78 sem juros.",
@@ -120,14 +120,14 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB5663911748",
    "origem_antes": null,
    "parcelas": null,
    "preco": 3877.76,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB63036814": {
    "condicao": "No Pix.",
@@ -135,7 +135,7 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB63036814",
    "origem_antes": null,
    "ou": "Ou R$ 1.085,87 em 10x sem juros.",
@@ -143,15 +143,15 @@
    "preco": 999.0,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB6823283528": {
-   "condicao": "Oferta relâmpago, à vista.",
+   "condicao": "À vista.",
    "desconto_pct": null,
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB6823283528",
    "origem_antes": null,
    "ou": "Ou em 12x de R$ 14,23.",
@@ -159,7 +159,7 @@
    "preco": 144.99,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-13T10:59:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB68777247": {
    "condicao": "À vista, na cor preta.",
@@ -167,7 +167,7 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB68777247",
    "origem_antes": null,
    "ou": "Ou em 6x de R$ 31,67 sem juros.",
@@ -175,7 +175,7 @@
    "preco": 189.99,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB7075802836": {
    "condicao": "À vista.",
@@ -183,7 +183,7 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB7075802836",
    "origem_antes": null,
    "ou": "Ou em 4x de R$ 34,98 sem juros.",
@@ -191,7 +191,7 @@
    "preco": 139.9,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB7377587966": {
    "condicao": "No Pix.",
@@ -199,7 +199,7 @@
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB7377587966",
    "origem_antes": null,
    "ou": "Ou R$ 1.088,45 em 10x sem juros.",
@@ -207,23 +207,24 @@
    "preco": 1034.03,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   },
   "MLB82650208": {
-   "condicao": "Em 10x de R$ 209,90 sem juros.",
+   "condicao": "À vista.",
    "desconto_pct": null,
    "estoque": null,
    "fonte": "manual",
    "frete_gratis": null,
-   "lido_em": "2026-12-13T01:16:00-03:00",
+   "lido_em": "2026-12-14T01:29:00-03:00",
    "mlb": "MLB82650208",
    "origem_antes": null,
+   "ou": "Ou em 12x de R$ 200,44.",
    "parcelas": null,
    "preco": 2099.0,
    "preco_antes": null,
    "status": null,
-   "vale_ate": "2026-12-14T00:00:00-04:00"
+   "vale_ate": "2026-12-15T00:00:00-04:00"
   }
  },
- "lido_em": "2026-12-13T01:16:00-03:00"
+ "lido_em": "2026-12-14T01:29:00-03:00"
 }

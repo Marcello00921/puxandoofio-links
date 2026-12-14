@@ -166,7 +166,7 @@ CURTO = {
     "1hEudeT": ("Bicicleta de spinning, roda de 6 kg", "esporte"),
     "2THZXRJ": ("2 pneus 175/65 R14 Goodyear Kelly Edge", "automotivo"),
     "2XFq56p": ("Lavadora de alta pressão Vonder LAV 1600", "ferramentas"),
-    "2UDwyp1": ("Geladeira Midea duplex 410 L", "eletrodomesticos"),
+    "2UDwyp1": None,  # 14/12 · Geladeira Midea RT554 410 L: meli.la abre a vitrine com «Anúncio pausado» (navegador dos agentes 14/12 00:30, canal-afiliado)
     "18XoGXZ": ("Ar-condicionado split Philco Inverter 9.000 BTUs", "eletrodomesticos"),
     "1cyXGyb": ("Aspirador vertical sem fio Electrolux Ergorapido", "eletrodomesticos"),
     "2UbrVFa": ("Câmera veicular dupla DDPAI N1", "automotivo"),
