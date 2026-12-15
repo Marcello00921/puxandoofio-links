@@ -33,6 +33,13 @@ DE_COD = {"1v3Sg8a": "casa", "2nmP3FC": "casa", "32fHhDp": "casa", "1GfPhXz": "c
 PRESENTES = {"1TGv8Ad", "1JCnTgF", "25uLCyz", "1UfDpUm", "26h1ykX", "26uyPHY", "1wiSSWV", "1qQ7uEq", "1CPQeFQ",
              "2CZHkCm", "24ghTLF", "1rwicCP", "1oAh8DB", "1okN8Be", "12d4Yia", "1EecBV9", "1dMnXoH", "1v3Sg8a",
              "2nmP3FC", "2orRQUj", "2gUWEeF", "1mH7zn2", "2bwrwEt", "sp01", "sp02", "sp03", "sp04", "sp07", "sp08"}
+# 15/12 · venda-hoje (saida/dinheiro/chegada_15dez/RESULTADO_VENDA_HOJE.md, item 4): no celular sem o app do ML, o
+# meli.la cai na página de perfil e o «Ir para produto» manda à App Store/Play Store; o pedido nunca abre no navegador.
+# A Amazon (/dp/<ASIN>?tag=puxandoofio-20) abre com «Comprar agora». Regra: no destaque, se o MESMO produto existe na
+# Amazon com a nossa etiqueta, a Amazon é o 1º botão e o ML o 2º. O link do ML não se edita (regra do programa).
+# Só entra par conferido à mão (mesmo modelo, mesma marca): código do meli.la → link /dp/ com a tag. Vazio = nada muda.
+# 15/12: o destaque é o Kappa Pulse RX (25uLCyz) e a Amazon BR não vende esse modelo (busca de 15/12), então fica vazio.
+MESMO_NA_AMAZON: dict = {}
 NO_FIO = 5            # produtos dos vídeos que o fio atravessa, além do destaque; as histórias de gente entram no meio
 POR_VEZ = 24          # cartões por vez (25 em tela larga, 5 por linha); sem JS aparecem todos
 
@@ -135,6 +142,7 @@ h3{font-size:1rem;font-weight:700;line-height:1.25}
 .destaque .neutro,.veio .card .neutro,.historia .neutro{font-size:1.125rem;background:radial-gradient(circle at 50% 15px,#fff 4px,transparent 4.8px) #DDE3F1}
 .destaque .cond,.veio .card .cond{margin:0;font-size:.9375rem}
 .destaque .botao,.veio .botao{min-height:54px;font-size:1.1875rem;margin-top:4px}
+.destaque .amz~.botao{min-height:48px;font-size:1rem;margin-top:8px;background:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--cta)}
 /* categorias */
 .cats{gap:4px;margin:12px calc(var(--lado)*-1) 0;padding:6px calc(var(--lado) - 4px);overflow-x:auto;scrollbar-width:none}
 .cats::-webkit-scrollbar,.linhas::-webkit-scrollbar{display:none}
@@ -194,6 +202,10 @@ html:not(.js) .historia>.mini:nth-child(even)::before{right:auto;left:64px}
 .buscando .abre,.buscando .veio,.buscando .fora,.buscando .fio{display:none}
 .buscando .bloco{margin-top:14px}
 /* guias e rodapé */
+/* 15/12 · ponte bio→guia: a faixa do guia volta ao cabeçalho (a loja de 12/12 a levou ao rodapé, depois de 106 produtos; vitrine_guia_confere reprovava e o placar dizia CHEGADA QUEBRADA). Uma linha só, rola de lado: não empurra o destaque (G8). */
+.ct{display:flex;gap:8px;overflow-x:auto;max-width:1152px;margin:0 auto;padding:8px var(--lado) 10px;scrollbar-width:none}
+.ct a{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:8px;background:#ffffff1f;color:#fff;text-decoration:none;white-space:nowrap;font-size:.9375rem}
+.ct .guia-selo{display:none}.ct .guia-ler,.ct .guia-preco{font-weight:700;color:#FFB347}
 .canal{display:grid;gap:8px}
 .canal a{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 14px;border-radius:8px;background:var(--cartao);color:inherit;text-decoration:none}
 .canal .guia-selo{display:none}.canal strong{flex:1;font-size:1rem;line-height:1.25}
@@ -630,8 +642,16 @@ def gerar(g, itens, ns, rec, est) -> str:
         p = por[rec[0]["cod"]]
         selo = "Do post mais recente" if rec[0]["cod"] in carrossel else "Do vídeo mais recente"
         foto = _foto(g, p, p["foto_grande"], 500, 'fetchpriority="high"')
+        corpo = _corpo(g, p, precos.get(p["cod"]))
+        amz = MESMO_NA_AMAZON.get(p["cod"], "")
+        if amz.startswith("https://www.amazon.com.br/dp/") and "tag=puxandoofio-20" in amz:
+            # a Amazon entra antes do botão do ML; o botão do ML segue byte a byte igual, agora o 2º (CSS .amz~.botao)
+            ml = corpo.index('<a class="botao"')
+            corpo = (corpo[:ml] + f'<a class="botao amz" href="{e(amz)}" data-cod="amz-{e(p["cod"])}" rel="{g.REL}"><span>Comprar'
+                     f'</span> <small>na Amazon</small><span class="sr">: {e(p["titulo"])}</span></a>'
+                     + corpo[ml:])
         abre = (f'  <section class="abre" aria-label="{selo}"><article class="destaque" data-mlb="{p["mlb"]}" data-cod="{p["cod"]}">'
-                f'<p class="selo">{selo}</p>{foto}{_corpo(g, p, precos.get(p["cod"]))}</article></section>\n')
+                f'<p class="selo">{selo}</p>{foto}{corpo}</article></section>\n')
 
     cats = [("todos", "Todos", MARCA.format(c="")), ("videos", "Dos vídeos", TOCAR)]
     cats += [(k, rot, f'<img src="{e(por[cod]["foto"])}" width="46" height="46" alt="" decoding="async">' if cod in por
@@ -706,7 +726,8 @@ def gerar(g, itens, ns, rec, est) -> str:
 <body>
 <a class="pular" href="#grade">Ir para os produtos</a>
 <p class="publi" id="publi"><strong>Publicidade · links de afiliado.</strong> O canal ganha comissão; o preço para você é o mesmo. <a href="#regras">Saiba mais</a></p>
-<header class="topo"><div class="dentro"><div><h1>Puxando o Fio</h1><p>Viu no vídeo? O link está aqui.</p></div>{MARCA.format(c="marca")}</div></header>
+<header class="topo"><div class="dentro"><div><h1>Puxando o Fio</h1><p>Viu no vídeo? O link está aqui.</p></div>{MARCA.format(c="marca")}</div>
+<div class="ct">{g._bloco_guia().replace(chr(10), "").replace("    <a", "<a")}</div></header>
 <form class="barra" role="search"><div class="dentro"><input id="busca" class="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" autocomplete="off" enterkeyhint="search"></div></form>
 <svg class="fio" aria-hidden="true" focusable="false"><path pathLength="1"/></svg>
 <main class="dentro">
@@ -722,7 +743,7 @@ def gerar(g, itens, ns, rec, est) -> str:
   </section>
   <section class="bloco fora" aria-labelledby="t-canal"><div class="cab"><h2 id="t-canal">Feitos pelo canal</h2></div>
     <div class="canal">
-{g._bloco_numeros()}{g._bloco_guia()}    </div>
+{g._bloco_numeros()}    </div>
   </section>
   <footer class="letra" id="regras">
     <h2>Como esta página funciona</h2>
