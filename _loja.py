@@ -635,14 +635,14 @@ def _chega_natal(g, por, quando, e=html.escape) -> str:
             continue
         q = dict(p, cod="natal-" + cod)
         lis.append(f'<li class="mini" data-mlb="{p["mlb"]}" data-cod="natal-{cod}">{_foto(g, q)}<div class="corpo">'
-                   f'<h3>{e(p["titulo"])}</h3><p class="neutro so">Chegava {dia} (lido em {CHEGA_NATAL["lido"]})</p>'
+                   f'<h3>{e(p["titulo"])}</h3><p class="neutro so">Veja o prazo para o seu CEP</p>'
                    f'<a class="botao" href="{e(p["href"])}" data-cod="natal-{cod}" rel="{g.REL}"><span>Ver prazo</span> '
                    f'<small>no Mercado Livre</small><span class="sr">: {e(p["titulo"])}</span></a></div></li>')
     if len(lis) < 3:
         return ""
     return ('  <section class="bloco chega-natal" aria-labelledby="t-chega"><div class="cab"><h2 id="t-chega">Chega antes do Natal</h2></div>\n'
-            f'    <p class="conta">Selo «Chega antes do Natal» lido nos anúncios em {CHEGA_NATAL["lido"]}, para o nosso CEP. '
-            'O prazo muda com o seu: confira no anúncio antes de comprar.</p>\n'
+            '    <p class="conta">Produtos com o selo «Chega antes do Natal» no anúncio. '
+            'O prazo muda com o seu CEP: confira no anúncio antes de comprar.</p>\n'
             f'    <ul class="trilho">{"".join(lis)}</ul></section>\n')
 
 
