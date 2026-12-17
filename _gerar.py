@@ -949,14 +949,25 @@ GUIA = {"cod": "guia", "titulo": "Guia de Claude Code em PDF", "preco": "R$ 39,9
 # 28/11 · a faixa leva primeiro ao conteúdo GRÁTIS (capítulos no site + amostra em PDF) e só depois à compra: o
 # checkout direto deu 34 visitas e 0 clique (monitor_venda --trafego, 28/11). O a.guia (compra) segue idêntico.
 GUIA_GRATIS = {"cod": "guia-gratis", "texto": "Aprenda grátis: amostra e artigos de Claude Code", "rotulo": "Ler",
-               "link": "https://guia.agrodocai.com.br/?utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
+               "link": "https://guia.agrodocai.com.br/?o=tt_vitrine&utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
+# 17/12 · chegada desta semana (saida/dinheiro/mercado_17dez/COMPARACAO.md; dados/canal/chegada_produtos_17dez/PARA_CENA.json):
+# cada botão próprio da bio leva a origem do vídeo que o puxa (receita17 → guia, caso73 → O caso real, cpf9 → Os
+# números). O Worker (funis-casa, origemDe) grava o rótulo inteiro: ?o=tiktok_caso73 e ?o=tiktok_cpf9. O JS do guia no
+# ar só aceita a base da lista dele (tt, ig…): ?o=tiktok_receita17 virava «outro» e perdia o post (conferido em node,
+# dados/canal/chegada_produtos_17dez/confere_contador_base_tiktok.txt); por isso o guia leva ?o=tt_receita17
+# (soma visita-tt e o-tt_receita17), até o guia ganhar o apelido tiktok → tt.
 
 
 # 06/12 · «Os números que você carrega» (Kiwify xSlHo11, R$ 19,90) é o produto do tema dos vídeos de DDD, data do pneu e
 # CPF e não estava na bio: 0 visita (vendas_05dez/DIAGNOSTICO.md §1). A faixa leva à página própria (que tem o checkout),
 # com UTM de bio; o contador soma c-numeros no clique. Linha só de texto, 44 px, logo DEPOIS do destaque do vídeo, para não empurrar o botão dele da dobra (G8).
 NUMEROS = {"cod": "numeros", "texto": "Os números que você carrega: CPF, CEP, cartão (guia em PDF)", "rotulo": "R$ 19,90",
-           "link": "https://funis-casa.ranqia-api.workers.dev/numeros/?utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
+           "link": "https://funis-casa.ranqia-api.workers.dev/numeros/?o=tiktok_cpf9&utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
+
+# 17/12 · «O caso real» (Kiwify ukOU2yY, R$ 47) não estava na bio; o post caso73 manda para cá. Página própria no Worker
+# (data-funil caso_real, /cursos/visita.js), mesma linha de 44 px de «Feitos pelo canal», sem mexer na dobra.
+CASO_REAL = {"cod": "caso-real", "texto": "O caso real: agentes de IA numa empresa de 30 anos (e-book)", "rotulo": "R$ 47",
+             "link": "https://funis-casa.ranqia-api.workers.dev/caso-real/?o=tiktok_caso73&utm_source=tiktok&utm_medium=bio&utm_campaign=vitrine"}
 
 
 # 09/12 · fila dinheiro «Páginas de isca no ar»: a isca grátis do MESMO produto (checklist de 1 página, captura de
@@ -966,10 +977,10 @@ ISCA_NUMEROS = {"cod": "isca-numeros", "texto": "Grátis: checklist de 10 minuto
                 "rotulo": "PDF", "link": "https://funis-casa.ranqia-api.workers.dev/isca/numeros/?o=vitrine"}
 
 
-def _bloco_numeros(n=NUMEROS, e=html.escape, isca=ISCA_NUMEROS) -> str:
+def _bloco_numeros(n=NUMEROS, e=html.escape, isca=ISCA_NUMEROS, caso=CASO_REAL) -> str:
     if not n:
         return ""
-    linhas = [n] + ([isca] if isca else [])
+    linhas = [n] + ([isca] if isca else []) + ([caso] if caso else [])
     return "".join(f'    <a class="numeros" href="{e(x["link"])}" data-cod="{e(x["cod"])}" rel="noopener">'
                    f'<strong>{e(x["texto"])}</strong> <span class="guia-preco">{e(x["rotulo"])}</span></a>\n'
                    for x in linhas)
