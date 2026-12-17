@@ -617,6 +617,35 @@ def _mini(g, p, r, fio=False) -> str:
     return f'<li class="mini" data-mlb="{p["mlb"]}" data-cod="{p["cod"]}">{_foto(g, p)}{_corpo(g, p, r, fio=fio)}</li>'
 
 
+# 17/12 · bloco «Chega antes do Natal» (canal-afiliado): só produto com o selo do ML LIDO no anúncio, no Chrome do Marcello
+#   (agrodoc dados/canal/afiliado_laco/2026-12-17/leitura_natal_tela.json). data-cod próprio («natal-<código>») para o
+#   contador separar o clique deste bloco do clique do cartão; o link é o mesmo meli.la (etiqueta puxandoofio, GET 15/12).
+#   Sem preço (a regra das 24 h do preço vale aqui também); some sozinho em 25/12 e com menos de 3 produtos.
+CHEGA_NATAL = {"lido": "17/12", "ate": "2026-12-25T00:00:00-03:00",
+               "itens": (("1okN8Be", "20/12"), ("25uLCyz", "20/12"), ("1cZjxhq", "20/12"))}
+
+
+def _chega_natal(g, por, quando, e=html.escape) -> str:
+    if quando >= dt.datetime.fromisoformat(CHEGA_NATAL["ate"]):
+        return ""
+    lis = []
+    for cod, dia in CHEGA_NATAL["itens"]:
+        p = por.get(cod)
+        if not p or not str(p.get("href", "")).startswith("https://meli.la/"):
+            continue
+        q = dict(p, cod="natal-" + cod)
+        lis.append(f'<li class="mini" data-mlb="{p["mlb"]}" data-cod="natal-{cod}">{_foto(g, q)}<div class="corpo">'
+                   f'<h3>{e(p["titulo"])}</h3><p class="neutro so">Chegava {dia} (lido em {CHEGA_NATAL["lido"]})</p>'
+                   f'<a class="botao" href="{e(p["href"])}" data-cod="natal-{cod}" rel="{g.REL}"><span>Ver prazo</span> '
+                   f'<small>no Mercado Livre</small><span class="sr">: {e(p["titulo"])}</span></a></div></li>')
+    if len(lis) < 3:
+        return ""
+    return ('  <section class="bloco chega-natal" aria-labelledby="t-chega"><div class="cab"><h2 id="t-chega">Chega antes do Natal</h2></div>\n'
+            f'    <p class="conta">Selo «Chega antes do Natal» lido nos anúncios em {CHEGA_NATAL["lido"]}, para o nosso CEP. '
+            'O prazo muda com o seu: confira no anúncio antes de comprar.</p>\n'
+            f'    <ul class="trilho">{"".join(lis)}</ul></section>\n')
+
+
 def _gente(g, p, ano, pergunta, resposta, e=html.escape) -> str:
     return (f'<li class="gente" data-cod="{e(p["cod"])}"><div class="corpo"><p class="neutro so"><span class="sr">Ano: </span>{ano}</p>'
             f'{_puxa(pergunta, resposta)}<h3>{e(p["titulo"])}</h3><a class="botao" href="{e(p["href"])}" data-cod="{e(p["cod"])}" '
@@ -732,7 +761,7 @@ def gerar(g, itens, ns, rec, est) -> str:
 <svg class="fio" aria-hidden="true" focusable="false"><path pathLength="1"/></svg>
 <main class="dentro">
 {abre}  <div class="cats js-so" role="group" aria-label="Categorias">{cats}</div>
-{historia}{ofertas}{natal}  <section class="bloco" aria-labelledby="t-todos">
+{_chega_natal(g, por, quando)}{historia}{ofertas}{natal}  <section class="bloco" aria-labelledby="t-todos">
     <div class="cab"><h2 id="t-todos">Todos os produtos</h2><label class="ordem js-so"><span class="sr">Ordenar por</span><select id="ordem"><option value="">Em destaque</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label></div>
     <p id="contagem" class="conta" aria-live="polite">{len(tudo)} produtos</p>
     <ul class="grade" id="grade" aria-labelledby="t-todos">
