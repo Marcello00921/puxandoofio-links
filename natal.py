@@ -1,6 +1,6 @@
 """01/12 · guias «presentes de Natal» da vitrine (Marcello, 01/12 ~08:52: «precisamos inundar a internet com nossos links»).
 
-Gera natal/index.html + 10 guias natal/<slug>.html, indexáveis (ao contrário de p/, que é noindex), com os links ML de
+Gera natal/index.html + 10 guias natal/<slug>.html, fora do Google quando têm link do ML (18/12), com os links ML de
 produtos.json em status OK (matt_word=puxandoofio conferido pela rotina da vitrine), e os pins prontos para o Pinterest
 (saida/canal/afiliado_01dez/pins_natal.csv, formato de upload em massa). Sem preço na página: ele muda e só o ML o
 mostra. Sem nota, avaliação ou depoimento inventado. #publi + aviso de afiliado no topo de toda página.
@@ -463,7 +463,26 @@ def _t_trilho(slug) -> str:
     return f'<nav class="trilho" aria-label="Trocar de guia"><ul>{lis}</ul></nav>'
 
 
+# 🔴 18/12 · página com link do ML não fica aberta ao Google. O ML proíbe divulgar link de afiliado em buscador, «seja por SEO ou
+# anúncio», o clique de buscador não paga e a conta pode ser suspensa (Termos 30228 §1.3.1, FAQ 42521; achado do canal-afiliado).
+# De 01/12 a 18/12 este gerador EXIGIA a página indexável. O raciocínio que enganou: «inundar a internet com nossos links»
+# vale para todo canal. As páginas só de Shopee seguem indexáveis.
+ROBOTS = '<meta name="robots" content="noindex">'
+
+
+def fora_do_google(h: str) -> str:
+    if "meli.la/" not in h or ROBOTS in h:
+        return h
+    i = h.index('<meta name="viewport"')
+    f = h.index(">", i) + 1
+    return h[:f] + "\n" + ROBOTS + h[f:]
+
+
 def _t_pagina(*a, **k) -> str:
+    return fora_do_google(_t_pagina_crua(*a, **k))
+
+
+def _t_pagina_crua(*a, **k) -> str:
     """Toda página de Natal leva o canal «natal» nos links da Shopee (17/12)."""
     return sp.marcar(_t_pagina_html(*a, **k), "natal")
 
@@ -840,14 +859,14 @@ def conferir() -> int:
             erros.append(f"falta {f.name}")
             continue
         t = f.read_text(encoding="utf-8")
-        if "#publi" not in t or t.count("https://meli.la/") < 4 or "noindex" in t:
-            erros.append(f"{slug}: sem #publi, < 4 produtos ou noindex")
+        if "#publi" not in t or t.count("https://meli.la/") < 4 or ROBOTS not in t:
+            erros.append(f"{slug}: sem #publi, < 4 produtos ou aberta ao Google com link do ML")
         n_sp = len(sp.do_guia(slug))
         if n_sp and (t.count("https://s.shopee.com.br/") < n_sp or "Também na Shopee" not in t
                      or "Sou afiliado da Shopee" not in t):
             erros.append(f"{slug}: seção Shopee incompleta ({t.count('https://s.shopee.com.br/')} links, esperado {n_sp})")
-        if f"natal/{slug}</loc>" not in sm:
-            erros.append(f"{slug}: fora do sitemap")
+        if (f"natal/{slug}</loc>" in sm) == (ROBOTS in t):
+            erros.append(f"{slug}: sitemap e noindex se contradizem")
     # 01/12 · página do E2E (amigo secreto): numerada, só Shopee até TETO, #publi, no sitemap e ligada do índice
     f = PASTA / f"{AMIGO[0]}.html"
     am = amigo_itens()
@@ -875,14 +894,14 @@ def conferir() -> int:
             continue
         t = f.read_text(encoding="utf-8")
         falta_n = [p["n"] for p in s_it + m_it if f'id="n{p["n"]}"' not in t or f"Achado nº {p['n']} ·" not in t]
-        if ("#publi" not in t or "noindex" in t or len(s_it) + len(m_it) < 3 or falta_n
+        if ("#publi" not in t or (ROBOTS in t) != ("meli.la/" in t) or len(s_it) + len(m_it) < 3 or falta_n
                 or (s_it and ("Sou afiliado da Shopee" not in t or t.count("https://s.shopee.com.br/") < len(s_it)))
                 or (m_it and ("Link de afiliado do Mercado Livre" not in t or t.count("https://meli.la/") < len(m_it)))):
             erros.append(f"{slug}: #publi/declaração/numeração/links incompletos (faltam nº {falta_n})")
         if teto and (m_it or any(not p.get("preco_0112") or p["preco_0112"] > teto for p in s_it)):
             erros.append(f"{slug}: item sem preço lido ou acima de R$ {teto:.0f}")
-        if f"natal/{slug}</loc>" not in sm:
-            erros.append(f"{slug}: fora do sitemap")
+        if (f"natal/{slug}</loc>" in sm) == (ROBOTS in t):
+            erros.append(f"{slug}: sitemap e noindex se contradizem")
         if f'href="{slug}"' not in idx:
             erros.append(f"{slug}: o índice de natal/ não liga a página")
     nums = {}
@@ -891,7 +910,7 @@ def conferir() -> int:
     if any(len(v) > 1 for v in nums.values()):
         erros.append(f"nº de achado repetido para produtos diferentes: {[k for k, v in nums.items() if len(v) > 1]}")
     print("\n".join(erros) or f"ok · {len(GUIAS)} guias + amigo secreto ({len(am)} achados) + {len(BUSCAS)} páginas de busca"
-          " com #publi e no sitemap")
+          " com #publi; link do ML fora do Google, só Shopee no sitemap")
     return 1 if erros else 0
 
 

@@ -773,6 +773,8 @@ def sitemap_xml(pasta: Path = AQUI, site: str = SITE) -> str:
     urls = []
     # 01/12 · guias de Natal (natal.py): indexáveis, entram no sitemap com o carimbo do arquivo
     for f in sorted((pasta / "natal").glob("*.html")) if (pasta / "natal").is_dir() else []:
+        if 'content="noindex"' in f.read_text(encoding="utf-8"):
+            continue                        # 18/12 · guia com link do ML é noindex (natal.fora_do_google)
         rel = "natal/" + ("" if f.name == "index.html" else f.stem)
         urls.append((site + rel, dt.date.fromtimestamp(f.stat().st_mtime).isoformat()))
     linhas = []
