@@ -463,7 +463,12 @@ def _t_trilho(slug) -> str:
     return f'<nav class="trilho" aria-label="Trocar de guia"><ul>{lis}</ul></nav>'
 
 
-def _t_pagina(d, titulo, desc, canon, jsonld, pag, abre_html, corpo, slug=None, e=html.escape) -> str:
+def _t_pagina(*a, **k) -> str:
+    """Toda página de Natal leva o canal «natal» nos links da Shopee (17/12)."""
+    return sp.marcar(_t_pagina_html(*a, **k), "natal")
+
+
+def _t_pagina_html(d, titulo, desc, canon, jsonld, pag, abre_html, corpo, slug=None, e=html.escape) -> str:
     cor = "#0d1326" if d != "d2" else "#F3EEE3"
     cabeca = f'{_t_topo(d)}<section class="abre">{abre_html}{FIO_H}</section>'
     if d == "d3":

@@ -54,6 +54,62 @@ PRECO_0112 = {"sp01": 42.89, "sp02": 95.99, "sp03": 105.90, "sp04": 28.99, "sp05
 LEITURA_PRECO = "01/12/2026"
 
 
+ORIGEM = {
+ "https://s.shopee.com.br/2qWZXXUYNn": [
+  "1103946075",
+  "19899586753"
+ ],
+ "https://s.shopee.com.br/4LLNKLoAQH": [
+  "728389176",
+  "58217601055"
+ ],
+ "https://s.shopee.com.br/60TbJPusuL": [
+  "729366575",
+  "58257789013"
+ ],
+ "https://s.shopee.com.br/1COAOV3wM": [
+  "832036467",
+  "22892833180"
+ ],
+ "https://s.shopee.com.br/20xSY4VlbK": [
+  "542450692",
+  "22094301885"
+ ],
+ "https://s.shopee.com.br/30pzjufdkP": [
+  "874603044",
+  "22892292953"
+ ],
+ "https://s.shopee.com.br/30pzjuoInw": [
+  "406969593",
+  "23698786124"
+ ],
+ "https://s.shopee.com.br/9zzk4mavBu": [
+  "1653142226",
+  "22894944958"
+ ],
+ "https://s.shopee.com.br/2LaIwhU5rQ": [
+  "316945044",
+  "55260497129"
+ ]
+}
+
+def link_canal(link: str, canal: str) -> str:
+    """17/12 · link com sub_id (puxandoofio-<canal>) pelo an_redir oficial; sem origem conhecida devolve o curto."""
+    o = ORIGEM.get(link)
+    if not o:
+        return link
+    return ("https://s.shopee.com.br/an_redir?origin_link=https%3A%2F%2Fshopee.com.br%2Fproduct%2F"
+            f"{o[0]}%2F{o[1]}&affiliate_id=18301731376&sub_id=puxandoofio-{canal}")
+
+
+def marcar(html: str, canal: str) -> str:
+    """A página pronta com o canal em todo link curto da Shopee (href com &amp;; JSON-LD com & puro). Roda 2 vezes = igual."""
+    for curto in ORIGEM:
+        longo = link_canal(curto, canal)
+        html = html.replace(f'href="{curto}"', 'href="%s"' % longo.replace("&", "&amp;")).replace(f'"{curto}"', f'"{longo}"')
+    return html
+
+
 def numero(i: str) -> int:
     """«Achado nº N» estável: o número do id (sp04 → 4). O vídeo/carrossel diz o número; a página da bio mostra o mesmo."""
     return int(i[2:])

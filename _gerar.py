@@ -1043,6 +1043,13 @@ def shopee_declaracao() -> str:
 
 
 def gerar(itens, ns=NS, rec=None, estado=None):
+    """A vitrine com o canal «vitrine» nos links da Shopee (17/12: sem sub_id a venda não dizia de onde veio)."""
+    _ao_lado()
+    import shopee
+    return shopee.marcar(_gerar_html(itens, ns, rec, estado), "vitrine")
+
+
+def _gerar_html(itens, ns=NS, rec=None, estado=None):
     """index.html (o desenho mora em _loja.py). estado=None lê _estado.json: assim gerar(itens, NS, rec) reproduz a
     página publicada."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]{3,64}", ns):
