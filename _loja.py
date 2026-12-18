@@ -73,6 +73,7 @@ a,button,input,select{touch-action:manipulation}
 .topo .dentro{display:flex;justify-content:space-between;align-items:flex-start;padding-top:10px}
 .topo h1{font-size:1.75rem}
 .topo p{margin-top:2px;color:#CDD4E8}
+.topo p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .marca{flex:none;width:34px;height:48px;overflow:visible}
 .barra{position:sticky;top:0;z-index:1;padding:10px 0;background:var(--noite);--foco:#FFC56B}
 .barra.presa{z-index:6}
@@ -664,6 +665,11 @@ def gerar(g, itens, ns, rec, est) -> str:
     itens = g.ordenar(itens, est, videos)
     tudo = catalogo(g, itens, videos)
     por = {p["cod"]: p for p in tudo}
+    # 18/12 · conserto c-12180729-vitrine-topo-natal (canal-afiliado): a promessa do topo segue a peça no ar (carrossel
+    #   «Natal: presentes que ainda chegam antes do dia 25»). Só com o bloco «Chega antes do Natal» na página; some com ele.
+    chega = _chega_natal(g, por, quando)
+    promessa = ('<a href="#t-chega">Presentes de Natal do vídeo: aqui</a>' if chega
+                else "Viu no vídeo? O link está aqui.")
 
     # o produto do post mais recente
     abre = ""
@@ -755,13 +761,13 @@ def gerar(g, itens, ns, rec, est) -> str:
 <body>
 <a class="pular" href="#grade">Ir para os produtos</a>
 <p class="publi" id="publi"><strong>Publicidade · links de afiliado.</strong> O canal ganha comissão; o preço para você é o mesmo. <a href="#regras">Saiba mais</a></p>
-<header class="topo"><div class="dentro"><div><h1>Puxando o Fio</h1><p>Viu no vídeo? O link está aqui.</p></div>{MARCA.format(c="marca")}</div>
+<header class="topo"><div class="dentro"><div><h1>Puxando o Fio</h1><p>{promessa}</p></div>{MARCA.format(c="marca")}</div>
 <div class="ct">{g._bloco_guia().replace(chr(10), "").replace("    <a", "<a")}</div></header>
 <form class="barra" role="search"><div class="dentro"><input id="busca" class="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" autocomplete="off" enterkeyhint="search"></div></form>
 <svg class="fio" aria-hidden="true" focusable="false"><path pathLength="1"/></svg>
 <main class="dentro">
 {abre}  <div class="cats js-so" role="group" aria-label="Categorias">{cats}</div>
-{_chega_natal(g, por, quando)}{historia}{ofertas}{natal}  <section class="bloco" aria-labelledby="t-todos">
+{chega}{historia}{ofertas}{natal}  <section class="bloco" aria-labelledby="t-todos">
     <div class="cab"><h2 id="t-todos">Todos os produtos</h2><label class="ordem js-so"><span class="sr">Ordenar por</span><select id="ordem"><option value="">Em destaque</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label></div>
     <p id="contagem" class="conta" aria-live="polite">{len(tudo)} produtos</p>
     <ul class="grade" id="grade" aria-labelledby="t-todos">
